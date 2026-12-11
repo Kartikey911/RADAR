@@ -1,0 +1,795 @@
+<meta name="dash-one-writer">
+<style>
+  .tr-page { font-family: var(--font-anthropic-sans); color: var(--color-fg); display: grid; gap: var(--cds-gap-lg); }
+  .tr-head h1 { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); margin: 0 0 var(--cds-gap-xs); }
+  .tr-take { margin: 0; color: var(--color-fg-muted); font-size: var(--cds-font-size-body); max-width: 60rem; }
+  .tr-page b { font-weight: 600; color: var(--color-fg); }
+  .tr-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr)); gap: var(--cds-gap-md); }
+  .tr-tile, .tr-card { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-lg); }
+  .tr-tile p { margin: 0; color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); }
+  .tr-tile .tr-num { display: block; font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); font-variant-numeric: tabular-nums; color: var(--color-fg); margin-top: var(--cds-gap-xs); min-height: 1.3em; }
+  .tr-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); gap: var(--cds-gap-md); align-items: stretch; }
+  .tr-card h2 { font-size: var(--cds-font-size-heading); font-weight: var(--cds-font-weight-medium); margin: 0; }
+  .tr-note { margin: var(--cds-gap-xs) 0 var(--cds-gap-md); color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); }
+  .tr-scroll { max-height: 34rem; overflow: auto; }
+  .tr-table { width: 100%; border-collapse: collapse; font-size: var(--cds-font-size-caption); font-variant-numeric: tabular-nums; }
+  .tr-table th { position: sticky; top: 0; background: var(--color-panel); text-align: left; font-weight: var(--cds-font-weight-medium); color: var(--color-fg-muted); border-bottom: 1px solid var(--color-border-line); padding: var(--cds-pad-xs); white-space: nowrap; z-index: 1; }
+  .tr-table td { border-bottom: 1px solid var(--color-border-line); padding: var(--cds-pad-xs); vertical-align: top; }
+  .tr-table th button { all: unset; cursor: pointer; }
+  .tr-table th button:hover { color: var(--color-fg); }
+  .tr-table a { color: var(--color-fg); text-decoration: underline; text-decoration-color: var(--color-border-line); text-underline-offset: 2px; }
+  .tr-table a:hover { text-decoration-color: var(--color-fg); }
+  .tr-num-c { text-align: right; }
+  .tr-chip { display: inline-block; padding: 0 var(--cds-pad-xs); border-radius: var(--cds-radius); border: 1px solid var(--color-border-line); white-space: nowrap; }
+  .tr-hi { color: var(--color-bad); font-weight: 600; }
+  .tr-med { color: var(--color-warn); }
+  .tr-urgent { color: var(--color-bad); font-weight: 600; }
+  .tr-controls { display: flex; flex-wrap: wrap; gap: var(--cds-gap-sm); margin-bottom: var(--cds-gap-md); }
+  .tr-controls input { font: inherit; font-size: var(--cds-font-size-caption); padding: var(--cds-pad-xs) var(--cds-pad-sm); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); background-color: var(--color-bg); color: var(--color-fg); min-width: 14rem; flex: 1 1 14rem; }
+  .tr-chart { position: relative; min-height: 220px; }
+  .tr-tip { position: absolute; pointer-events: none; background: var(--cds-surface-popover); border: 1px solid var(--cds-border); border-radius: var(--cds-radius); box-shadow: var(--cds-shadow-popover); padding: var(--cds-pad-xs) var(--cds-pad-sm); font-size: var(--cds-font-size-caption); white-space: nowrap; }
+  .tr-tip .tr-tip-h { color: var(--cds-text-secondary); }
+  .tr-legend { display: flex; gap: var(--cds-gap-md); font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin-top: var(--cds-gap-sm); }
+  .tr-sw { display: inline-block; width: .7rem; height: .7rem; border-radius: 2px; margin-right: .35rem; vertical-align: -1px; }
+  .tr-foot summary { cursor: pointer; font-weight: var(--cds-font-weight-medium); }
+  .tr-foot dl { display: grid; grid-template-columns: minmax(8rem, 12rem) 1fr; gap: var(--cds-gap-xs) var(--cds-gap-md); font-size: var(--cds-font-size-caption); margin: var(--cds-gap-md) 0 0; }
+  .tr-foot dt { color: var(--color-fg-muted); }
+  .tr-foot dd { margin: 0; }
+  [data-dash-source-state=refreshing] { opacity: .5; transition: opacity var(--cds-dur-slow); }
+  [data-dash-source-state=empty] { color: transparent; }
+  @media (max-width: 900px) { .tr-wide { display: none; } }
+
+  .tr-globe-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: var(--cds-gap-md); }
+  .tr-globe-head .tr-note { max-width: 40rem; }
+  .tr-globe-ctl { margin-bottom: 0; align-items: center; }
+  .tr-btn { font: inherit; font-size: var(--cds-font-size-caption); padding: var(--cds-pad-xs) var(--cds-pad-sm); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); background-color: var(--color-bg); color: var(--color-fg); cursor: pointer; }
+  .tr-btn:hover { border-color: var(--color-fg-muted); }
+  .tr-btn[aria-pressed=true] { background-color: var(--color-fg); color: var(--color-bg); border-color: var(--color-fg); }
+  .tr-globe-wrap { margin-top: var(--cds-gap-md); min-height: 520px; }
+  .tr-g-grid { display: grid; grid-template-columns: minmax(0, 3fr) minmax(min(100%, 20rem), 2fr); gap: var(--cds-gap-md); align-items: stretch; }
+  @media (max-width: 860px) { .tr-g-grid { grid-template-columns: 1fr; } }
+  .tr-g-stage { position: relative; min-height: 520px; touch-action: none; cursor: grab; user-select: none; }
+  .tr-g-stage:active { cursor: grabbing; }
+  .tr-g-stage svg { display: block; }
+  .tr-g-pin { cursor: pointer; }
+  .tr-g-count { pointer-events: none; font-weight: 600; }
+  .tr-g-panel { border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); background: var(--color-bg); max-height: 520px; overflow: auto; padding: var(--cds-pad-md); }
+  .tr-g-panel h3 { margin: 0; font-size: var(--cds-font-size-heading); font-weight: var(--cds-font-weight-medium); }
+  .tr-g-sub { margin: var(--cds-gap-xs) 0 var(--cds-gap-md); color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); }
+  .tr-g-item { border-top: 1px solid var(--color-border-line); padding: var(--cds-pad-md) 0; font-size: var(--cds-font-size-caption); }
+  .tr-g-item h4 { margin: var(--cds-gap-xs) 0 2px; font-size: var(--cds-font-size-body); font-weight: var(--cds-font-weight-medium); line-height: 1.35; }
+  .tr-g-item h4 a { color: var(--color-fg); text-decoration: underline; text-decoration-color: var(--color-border-line); text-underline-offset: 2px; }
+  .tr-g-item h4 a:hover { text-decoration-color: var(--color-fg); }
+  .tr-g-auth { color: var(--color-fg-muted); margin: 0 0 var(--cds-gap-sm); }
+  .tr-g-chips { display: flex; flex-wrap: wrap; gap: var(--cds-gap-xs); }
+  .tr-g-item dl { display: grid; grid-template-columns: 6.5rem 1fr; gap: 2px var(--cds-gap-sm); margin: var(--cds-gap-sm) 0; font-variant-numeric: tabular-nums; }
+  .tr-g-item dt { color: var(--color-fg-muted); }
+  .tr-g-item dd { margin: 0; }
+  .tr-g-item p { margin: var(--cds-gap-xs) 0; line-height: 1.45; }
+  .tr-g-label { color: var(--color-fg-muted); }
+  .tr-g-doc { display: inline-block; margin-top: var(--cds-gap-sm); padding: var(--cds-pad-xs) var(--cds-pad-sm); border-radius: var(--cds-radius); background-color: var(--color-fg); color: var(--color-bg); text-decoration: none; font-weight: var(--cds-font-weight-medium); }
+  .tr-g-doc:hover { opacity: .85; }
+  .tr-g-src { color: var(--color-fg-muted); margin-left: var(--cds-gap-sm); }
+  .tr-g-empty { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); }
+  .tr-g-places { list-style: none; margin: 0; padding: 0; }
+  .tr-g-places li { border-top: 1px solid var(--color-border-line); }
+  .tr-g-places button { all: unset; display: flex; justify-content: space-between; width: 100%; box-sizing: border-box; padding: var(--cds-pad-xs) 0; cursor: pointer; font-size: var(--cds-font-size-caption); }
+  .tr-g-places button:hover { color: var(--color-fg-muted); }
+  .tr-g-back { all: unset; cursor: pointer; font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin-bottom: var(--cds-gap-sm); display: inline-block; }
+  .tr-g-legend { display: flex; flex-wrap: wrap; gap: var(--cds-gap-md); font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin-top: var(--cds-gap-sm); }
+  .tr-g-dot { display: inline-block; width: .7rem; height: .7rem; border-radius: 50%; margin-right: .35rem; vertical-align: -1px; }
+  .tr-g-ringkey { display: inline-block; width: .7rem; height: .7rem; border-radius: 50%; margin-right: .35rem; vertical-align: -1px; border: 2px solid var(--color-bad); box-sizing: border-box; }
+  @media (prefers-reduced-motion: no-preference) {
+    .tr-g-pulse { transform-box: fill-box; transform-origin: center; animation: tr-g-pulse 2.2s var(--cds-ease-out) infinite; }
+    @keyframes tr-g-pulse { 0% { transform: scale(1); opacity: .9; } 100% { transform: scale(2.4); opacity: 0; } }
+  }
+
+  /* Aqua splash: --tr-a (aqua), --tr-c (coral, its complement) and --tr-d (deep teal) are set from the look's chart colors by the script below. */
+  .tr-head { padding: var(--cds-pad-lg); border-radius: var(--cds-radius); border: 1px solid color-mix(in srgb, var(--tr-a, #1aa6a6) 40%, var(--color-border-line));
+    background: radial-gradient(120% 140% at 0% 0%, color-mix(in srgb, var(--tr-a, #1aa6a6) 30%, var(--color-panel)) 0%, transparent 60%),
+                radial-gradient(90% 120% at 100% 100%, color-mix(in srgb, var(--tr-c, #f26b4f) 18%, var(--color-panel)) 0%, transparent 65%), var(--color-panel); }
+  .tr-head h1 { display: flex; align-items: center; gap: .5rem; }
+  .tr-head h1::before { content: ''; width: .55em; height: .55em; border-radius: 50%; flex: none; background: var(--tr-a, #1aa6a6); box-shadow: 0 0 0 .18em color-mix(in srgb, var(--tr-a, #1aa6a6) 30%, transparent); }
+  .tr-tile { border-top: 4px solid var(--tr-a, #1aa6a6); background: linear-gradient(180deg, color-mix(in srgb, var(--tr-a, #1aa6a6) 9%, var(--color-panel)), var(--color-panel) 70%); }
+  .tr-tile:nth-child(2), .tr-tile:nth-child(3) { border-top-color: var(--tr-c, #f26b4f); background: linear-gradient(180deg, color-mix(in srgb, var(--tr-c, #f26b4f) 9%, var(--color-panel)), var(--color-panel) 70%); }
+  .tr-card { border-top: 3px solid color-mix(in srgb, var(--tr-a, #1aa6a6) 70%, var(--color-border-line)); }
+  .tr-card h2 { display: flex; align-items: center; gap: .45rem; }
+  .tr-card h2::before { content: ''; width: .3rem; height: 1em; border-radius: 2px; flex: none; background: var(--tr-a, #1aa6a6); }
+  .tr-table th { background: color-mix(in srgb, var(--tr-a, #1aa6a6) 12%, var(--color-panel)); }
+  .tr-table tbody tr:hover td { background: color-mix(in srgb, var(--tr-a, #1aa6a6) 7%, transparent); }
+  .tr-btn[aria-pressed=true], .tr-g-doc { background-color: var(--tr-d, #0e5f6e); border-color: var(--tr-d, #0e5f6e); color: #ffffff; }
+  .tr-btn:hover { border-color: var(--tr-a, #1aa6a6); }
+  .tr-g-panel { border-color: color-mix(in srgb, var(--tr-a, #1aa6a6) 35%, var(--color-border-line)); }
+  .tr-g-stage { border-radius: var(--cds-radius); background: radial-gradient(closest-side, color-mix(in srgb, #1f6fae 14%, transparent), transparent); }
+
+  /* Spin button: a globe with turning arrows */
+  .tr-spin { display: inline-flex; align-items: center; justify-content: center; padding: var(--cds-pad-xs); line-height: 0; }
+  .tr-spin svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+  @media (prefers-reduced-motion: no-preference) {
+    .tr-spin[aria-pressed=true] .tr-spin-arrow { transform-box: view-box; transform-origin: 12px 12px; animation: tr-spin-turn 1.6s linear infinite; }
+    @keyframes tr-spin-turn { to { transform: rotate(360deg); } }
+  }
+
+  /* Phones and narrow panes */
+  .tr-table td:empty { display: none; }
+  @media (pointer: coarse) { .tr-btn, .tr-controls .dash-select, .tr-controls input { min-height: 40px; } .tr-spin { min-width: 40px; } }
+  @media (max-width: 640px) {
+    .tr-page { gap: var(--cds-gap-md); }
+    .tr-head, .tr-card { padding: var(--cds-pad-md); }
+    .tr-take { font-size: var(--cds-font-size-caption); line-height: 1.5; }
+    .tr-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--cds-gap-sm); }
+    .tr-tile { padding: var(--cds-pad-md); }
+    .tr-tile:last-child { grid-column: 1 / -1; }
+    .tr-globe-head { flex-direction: column; align-items: stretch; gap: var(--cds-gap-sm); }
+    .tr-globe-head .tr-note { margin-bottom: 0; }
+    .tr-globe-ctl { width: 100%; }
+    .tr-globe-ctl .dash-select { flex: 1 1 calc(50% - var(--cds-gap-sm)); min-width: 0; }
+    .tr-globe-ctl .tr-btn:not(.tr-spin) { flex: 1 1 0; }
+    .tr-globe-wrap, .tr-g-stage { min-height: 0; }
+    .tr-g-panel { max-height: 70vh; padding: var(--cds-pad-sm); }
+    .tr-g-item dl { grid-template-columns: 5.5rem 1fr; }
+    .tr-g-legend { gap: var(--cds-gap-xs) var(--cds-gap-md); }
+    .tr-controls input { flex: 1 1 100%; min-width: 0; }
+    .tr-controls .dash-select { flex: 1 1 calc(50% - var(--cds-gap-sm)); min-width: 0; }
+    .tr-head h1 { font-size: 22px; }
+    .tr-scroll { max-height: 70vh; }
+    /* each table row becomes a small card */
+    .tr-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    .tr-table, .tr-table tbody { display: block; }
+    .tr-table tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px var(--cds-gap-sm); padding: var(--cds-pad-sm) 0; border-bottom: 1px solid var(--color-border-line); }
+    .tr-table td { display: block; border: 0; padding: 0; text-align: left; min-width: 0; }
+    .tr-table td.tr-num-c { text-align: left; }
+    .tr-table td::before { display: block; font-size: 11px; font-weight: 400; color: var(--color-fg-muted); text-transform: uppercase; letter-spacing: .04em; }
+    .tr-table tbody tr:hover td { background: none; }
+    #act-now td:nth-child(1), .tr-main td:nth-child(3), #awards td:nth-child(3) { grid-column: 1 / -1; order: -1; font-size: var(--cds-font-size-body); line-height: 1.35; }
+    #act-now td:nth-child(1)::before, .tr-main td:nth-child(3)::before, #awards td:nth-child(3)::before { display: none; }
+    #act-now td:nth-child(2)::before { content: 'Deadline'; } #act-now td:nth-child(3)::before { content: 'Days left'; } #act-now td:nth-child(4)::before { content: 'Priority'; }
+    .tr-main td:nth-child(1)::before { content: 'Score'; } .tr-main td:nth-child(2)::before { content: 'Priority'; } .tr-main td:nth-child(4)::before { content: 'Segment'; }
+    .tr-main td:nth-child(6)::before { content: 'Status'; } .tr-main td:nth-child(7)::before { content: 'Deadline'; } .tr-main td:nth-child(8)::before { content: 'Days left'; }
+    #awards td:nth-child(1)::before { content: 'Reported'; } #awards td:nth-child(2)::before { content: 'Winner'; } #awards td:nth-child(5)::before { content: 'Deal'; }
+    #awards td:nth-child(5) { grid-column: 1 / -1; }
+    .tr-table td.tr-wide { display: none; }
+    #act-now td.tr-wide, .tr-main td:nth-child(5) { display: block; }
+    #act-now td:nth-child(5) { grid-column: 1 / -1; }
+    #act-now td:nth-child(5)::before { content: 'Next step'; } .tr-main td:nth-child(5)::before { content: 'City'; }
+    .tr-foot dl { grid-template-columns: 1fr; }
+    .tr-foot dd { margin-bottom: var(--cds-gap-sm); }
+  }
+</style>
+
+<div class="tr-page">
+  <header class="tr-head" id="top">
+    <h1>Ad-rights tender radar</h1>
+    <p class="tr-take"><b data-draw="kpi" data-source="kpis" data-field="open">—</b> airport, metro, rail, bus and city-media ad-rights tenders are open now, and <b data-draw="kpi" data-source="kpis" data-field="closing">—</b> of them close within 7 days. <b data-draw="kpi" data-source="kpis" data-field="verify">—</b> more need their deadline checked today. Last refreshed <b data-draw="kpi" data-source="kpis" data-field="as_of">—</b>.</p>
+  </header>
+
+  <section class="tr-tiles" id="headline">
+    <div class="tr-tile"><p>Open now</p><span class="tr-num" data-draw="kpi" data-source="kpis" data-field="open">—</span></div>
+    <div class="tr-tile"><p>Closing within 7 days</p><span class="tr-num" data-draw="kpi" data-source="kpis" data-field="closing">—</span></div>
+    <div class="tr-tile"><p>High-priority, still live</p><span class="tr-num" data-draw="kpi" data-source="kpis" data-field="high_live">—</span></div>
+    <div class="tr-tile"><p>Deadline to verify</p><span class="tr-num" data-draw="kpi" data-source="kpis" data-field="verify">—</span></div>
+    <div class="tr-tile"><p>Pipeline and RFIs</p><span class="tr-num" data-draw="kpi" data-source="kpis" data-field="pipeline">—</span></div>
+  </section>
+
+
+  <section class="tr-card" id="globe">
+    <div class="tr-globe-head">
+      <div>
+        <h2>Global tender map</h2>
+        <p class="tr-note">Every tender is pinned where the media sits. Drag to turn the globe, scroll or pinch to zoom, and tap a pin for the full details and a link to the tender. Pins close together merge into one; tap it to zoom in. The globe button sets it rotating.</p>
+      </div>
+      <div class="tr-controls tr-globe-ctl">
+        <select class="dash-select tr-gfilter tr-gst" aria-label="Tenders on the map">
+          <option value="live">Live tenders</option><option value="closing">Closing within 7 days</option><option value="high">High priority, live</option><option value="all">All tenders</option>
+        </select>
+        <select class="dash-select tr-gfilter tr-gseg" aria-label="Segment on the map">
+          <option value="">All segments</option><option>Airport</option><option>Metro</option><option>City media</option><option>Railway</option><option>Bus &amp; transit</option>
+        </select>
+        <button type="button" class="tr-btn" data-globe-cmd="india">India</button>
+        <button type="button" class="tr-btn" data-globe-cmd="world">World</button>
+        <button type="button" class="tr-btn tr-spin" data-globe-cmd="spin" aria-pressed="false" aria-label="Spin the globe" title="Spin the globe"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6"/><path d="M6 12h12M12 6c1.7 1.7 2.5 3.7 2.5 6s-.8 4.3-2.5 6M12 6c-1.7 1.7-2.5 3.7-2.5 6s.8 4.3 2.5 6"/><g class="tr-spin-arrow"><path d="M20.6 9.4A9 9 0 0 0 6.6 4.8"/><path d="M21 5.6l-.4 3.8-3.7-.7"/><path d="M3.4 14.6a9 9 0 0 0 14 4.6"/><path d="M3 18.4l.4-3.8 3.7.7"/></g></svg></button>
+      </div>
+    </div>
+    <div class="tr-globe-wrap" data-draw="globe" data-source="tenders world"></div>
+    <div class="tr-g-legend">
+      <span><span class="tr-g-dot" style="background: var(--color-bad)"></span>High priority</span>
+      <span><span class="tr-g-dot" style="background: #f5b83d"></span>Medium</span>
+      <span><span class="tr-g-dot" style="background: #eef3f6; box-shadow: inset 0 0 0 1px #8aa0ad"></span>Low</span>
+      <span><span class="tr-g-ringkey"></span>Pulsing ring: closes within 7 days</span>
+      <span>Bigger pin: more tenders in that place</span>
+    </div>
+  </section>
+
+  <div class="tr-grid">
+    <section class="tr-card" id="act-now">
+      <h2>Act this week</h2>
+      <p class="tr-note">Closing within 14 days, or a deadline that needs checking. Soonest first.</p>
+      <div class="tr-scroll">
+        <table class="tr-table" data-source="actnow" data-row-key="id">
+          <thead><tr>
+            <th data-field="tender">Tender</th>
+            <th data-field="deadline_label">Deadline</th>
+            <th data-field="days_left" class="tr-num-c">Days left</th>
+            <th data-field="priority">Priority</th>
+            <th data-field="next_step" class="tr-wide">Next step</th>
+          </tr></thead>
+          <tbody data-draw="act"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="tr-card" id="by-segment">
+      <h2>Live opportunities by segment</h2>
+      <p class="tr-note">Open, closing or awaiting a date check. The dark part is high priority for Times OOH.</p>
+      <div class="tr-chart" data-draw="segchart" data-source="bysegment"></div>
+      <div class="tr-legend"><span><span class="tr-sw" style="background: var(--tr-c, #f26b4f)"></span>High priority</span><span><span class="tr-sw" style="background: var(--tr-a, #1aa6a6)"></span>Other live</span></div>
+    </section>
+  </div>
+
+  <section class="tr-card" id="all-tenders">
+    <h2>All tenders</h2>
+    <p class="tr-note">Click a tender to open its source. Click a column heading to sort. Score is 0 to 100; how it is worked out is at the foot of the page.</p>
+    <div class="tr-controls">
+      <input type="search" class="tr-filter tr-q" placeholder="Search tender, authority, city…" aria-label="Search">
+      <select class="dash-select tr-filter tr-seg" aria-label="Segment">
+        <option value="">All segments</option><option>Airport</option><option>Metro</option><option>City media</option><option>Railway</option><option>Bus &amp; transit</option>
+      </select>
+      <select class="dash-select tr-filter tr-reg" aria-label="Region">
+        <option value="">India and international</option><option>India</option><option>International</option>
+      </select>
+      <select class="dash-select tr-filter tr-st" aria-label="Status">
+        <option value="live">Live (open, closing, verify)</option><option value="">All statuses</option><option>Closing soon</option><option>Open</option><option>Verify date</option><option>Pipeline</option><option value="closed">Closed or under evaluation</option>
+      </select>
+      <select class="dash-select tr-filter tr-pr" aria-label="Priority">
+        <option value="">All priorities</option><option>High</option><option>Medium</option><option>Low</option>
+      </select>
+    </div>
+    <div class="tr-scroll">
+      <table class="tr-table tr-main" data-source="tenders" data-row-key="id">
+        <thead><tr>
+          <th data-field="score" class="tr-num-c" aria-sort="descending"><button data-sort="score">Score</button></th>
+          <th data-field="priority"><button data-sort="priority">Priority</button></th>
+          <th data-field="tender"><button data-sort="tender">Tender</button></th>
+          <th data-field="segment"><button data-sort="segment">Segment</button></th>
+          <th data-field="city" class="tr-wide"><button data-sort="city">City</button></th>
+          <th data-field="status"><button data-sort="status">Status</button></th>
+          <th data-field="deadline_label"><button data-sort="deadline">Deadline</button></th>
+          <th data-field="days_left" class="tr-num-c"><button data-sort="days_left">Days left</button></th>
+          <th data-field="value" class="tr-wide"><button data-sort="value">Value</button></th>
+          <th data-field="why" class="tr-wide"><button data-sort="why">Why it matters</button></th>
+          <th data-field="source" class="tr-wide"><button data-sort="source">Source</button></th>
+        </tr></thead>
+        <tbody data-draw="tbl"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="tr-card" id="awards">
+    <h2>Recent awards</h2>
+    <p class="tr-note">Who won what recently, for competitive intelligence and renewal timing.</p>
+    <div class="tr-scroll">
+      <table class="tr-table" data-source="awards" data-row-key="id">
+        <thead><tr>
+          <th data-field="reported">Reported</th>
+          <th data-field="winner">Winner</th>
+          <th data-field="asset">Asset</th>
+          <th data-field="segment" class="tr-wide">Segment</th>
+          <th data-field="deal">Deal</th>
+          <th data-field="source" class="tr-wide">Source</th>
+        </tr></thead>
+        <tbody data-draw="awd"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <details class="tr-card tr-foot" id="method">
+    <summary>How the radar works: sources, scoring and refresh</summary>
+    <dl>
+      <dt>Refresh</dt><dd>A scheduled task searches every morning (India time), adds new tenders, updates deadlines and corrigenda, and moves expired ones to "Closed – watch award". New high-priority finds are pushed to your phone.</dd>
+      <dt>Indian portals</dt><dd>CPPP and etenders.gov.in (AAI, DMRC, UPMRC, CMRL and other central bodies), Mahatenders, Gujarat nProcure, Karnataka KPPP, UP e-tender, IREPS e-auctions (railways), GeM, plus airport-operator and metro sites (Adani Airports, DIAL, GMR, BIAL, CIAL, MMRCL, MMMOCL, Maha Metro, BMRCL, GMRC, MPMRCL, NCRTC).</dd>
+      <dt>Aggregators and trade media</dt><dd>TenderDetail, Tender247, Tendershark, Public Services Map, Infralens; Media4Growth tenders, exchange4media, afaqs, Storyboard18.</dd>
+      <dt>International</dt><dd>Moodie Davitt Report tender alerts, UK Find a Tender, EU TED, Mercell, US bid boards, Australian state tender sites.</dd>
+      <dt>Score (0–100)</dt><dd>Segment: airport 30, metro 26, city large-format 18, railway 10, bus 10. Market: India tier 1 (Mumbai/MMR, Delhi NCR, Bengaluru, Chennai, Hyderabad, Kolkata, Pune, Ahmedabad) 25, tier 2 14, tier 3 6, international hub 6, other international 3. Scale: large 25, medium 15, small 5. Actionability: open with 3+ days left 20, date to verify or under 3 days 12, pipeline 10, closed 0. High is 70+, medium 50–69.</dd>
+      <dt>Status</dt><dd>"Verify date" means the tender is live but its closing date was not published or may have been extended, so check the portal before relying on it. "Pipeline" means an authority has announced a plan or RFI but no tender yet.</dd>
+      <dt>Left out</dt><dd>Media-buying empanelments, print or creative agency hiring, and removal of illegal hoardings. These are not ad-rights opportunities.</dd>
+    </dl>
+  </details>
+</div>
+
+<script>
+  dash.calc('kpis', {
+    inputs: ['tenders'],
+    title: 'Headline counts',
+    description: 'Counts of tenders by status and priority, from the tender list.',
+    fn: (tenders) => [{
+      open: tenders.filter((t) => t.status === 'Open' || t.status === 'Closing soon').length,
+      closing: tenders.filter((t) => t.status === 'Closing soon').length,
+      high_live: tenders.filter((t) => t.priority === 'High' && ['Open', 'Closing soon', 'Verify date'].includes(t.status)).length,
+      verify: tenders.filter((t) => t.status === 'Verify date').length,
+      pipeline: tenders.filter((t) => t.status === 'Pipeline').length,
+      as_of: tenders.length ? tenders[0].as_of : null,
+    }],
+  });
+
+  dash.calc('bysegment', {
+    inputs: ['tenders'],
+    title: 'Live tenders by segment',
+    description: 'Live tenders (open, closing soon or date to verify) per segment, and how many are high priority.',
+    fn: (tenders) => ['Airport', 'Metro', 'City media', 'Railway', 'Bus & transit'].map((segment) => {
+      const live = tenders.filter((t) => t.segment === segment && ['Open', 'Closing soon', 'Verify date'].includes(t.status));
+      const high = live.filter((t) => t.priority === 'High').length;
+      return { segment, live: live.length, high, other: live.length - high };
+    }),
+  });
+
+  dash.calc('actnow', {
+    inputs: ['tenders'],
+    title: 'Act this week',
+    description: 'Tenders closing within 14 days or with a deadline to verify, soonest first, then by score.',
+    fn: (tenders) => tenders
+      .filter((t) => t.status === 'Verify date' || ((t.status === 'Open' || t.status === 'Closing soon') && t.days_left !== null && t.days_left <= 14))
+      .sort((a, b) => (a.days_left ?? 99) - (b.days_left ?? 99) || b.score - a.score)
+      .map((t) => ({ id: t.id, tender: t.tender, url: t.url, deadline_label: t.deadline_label, days_left: t.days_left, priority: t.priority, next_step: t.next_step })),
+  });
+
+  window.trSort = { key: 'score', dir: -1 };
+
+  const trCell = (tr, text, cls) => {
+    const td = document.createElement('td');
+    if (cls) td.className = cls;
+    td.textContent = text === null || text === undefined ? '' : String(text);
+    tr.appendChild(td);
+    return td;
+  };
+  const trLinkCell = (tr, text, url) => {
+    const td = document.createElement('td');
+    if (typeof url === 'string' && /^https?:\/\//.test(url)) {
+      const a = document.createElement('a');
+      a.href = url; a.target = '_blank'; a.rel = 'noopener noreferrer';
+      a.textContent = text;
+      td.appendChild(a);
+    } else {
+      td.textContent = text;
+    }
+    tr.appendChild(td);
+    return td;
+  };
+  const trPriCls = (p) => (p === 'High' ? 'tr-hi' : p === 'Medium' ? 'tr-med' : '');
+  window.trCell = trCell; window.trLinkCell = trLinkCell; window.trPriCls = trPriCls;
+
+  dash.draw('kpi', (el) => {
+    const g = dash.data('kpis');
+    const row = g.status === 'ok' && g.data[0] ? g.data[0] : null;
+    const v = row ? row[el.dataset.field] : null;
+    el.textContent = v === null || v === undefined ? '—' : String(v);
+  });
+
+  dash.draw('act', (tbody) => {
+    const g = dash.data('actnow');
+    tbody.replaceChildren();
+    if (g.status !== 'ok') return;
+    g.data.forEach((r) => {
+      const tr = document.createElement('tr');
+      tr.dataset.key = r.id;
+      window.trLinkCell(tr, r.tender, r.url);
+      window.trCell(tr, r.deadline_label);
+      window.trCell(tr, r.days_left, 'tr-num-c' + (r.days_left !== null && r.days_left <= 3 ? ' tr-urgent' : ''));
+      window.trCell(tr, r.priority, window.trPriCls(r.priority));
+      window.trCell(tr, r.next_step, 'tr-wide');
+      tbody.appendChild(tr);
+    });
+  });
+
+  dash.draw('tbl', (tbody) => {
+    const g = dash.data('tenders');
+    tbody.replaceChildren();
+    if (g.status !== 'ok') return;
+    const val = (sel) => { const el = document.querySelector(sel); return el ? el.value : ''; };
+    const q = val('.tr-q').trim().toLowerCase();
+    const seg = val('.tr-seg'), reg = val('.tr-reg'), st = val('.tr-st'), pr = val('.tr-pr');
+    const live = ['Open', 'Closing soon', 'Verify date'];
+    const rows = g.data.filter((t) => {
+      if (seg && t.segment !== seg) return false;
+      if (reg && t.region !== reg) return false;
+      if (pr && t.priority !== pr) return false;
+      if (st === 'live' && !live.includes(t.status)) return false;
+      if (st === 'closed' && !(t.status === 'Closed - watch award' || t.status === 'Under evaluation')) return false;
+      if (st && st !== 'live' && st !== 'closed' && t.status !== st) return false;
+      if (q && ![t.tender, t.authority, t.city, t.country, t.scope, t.ref].join(' ').toLowerCase().includes(q)) return false;
+      return true;
+    });
+    const { key, dir } = window.trSort;
+    const rank = { High: 3, Medium: 2, Low: 1 };
+    const num = (t) => (key === 'priority' ? rank[t.priority] : key === 'deadline' ? (t.deadline || '9999') : t[key]);
+    rows.sort((a, b) => {
+      const x = num(a), y = num(b);
+      if (x === null || x === undefined) return 1;
+      if (y === null || y === undefined) return -1;
+      return (typeof x === 'number' ? x - y : String(x).localeCompare(String(y))) * dir;
+    });
+    rows.forEach((r) => {
+      const tr = document.createElement('tr');
+      tr.dataset.key = r.id;
+      window.trCell(tr, r.score, 'tr-num-c');
+      window.trCell(tr, r.priority, window.trPriCls(r.priority));
+      const t = window.trLinkCell(tr, r.tender, r.url);
+      t.title = r.authority + ' — ' + r.scope;
+      window.trCell(tr, r.segment);
+      window.trCell(tr, r.city, 'tr-wide');
+      const s = window.trCell(tr, '');
+      const chip = document.createElement('span');
+      chip.className = 'tr-chip' + (r.status === 'Closing soon' ? ' tr-urgent' : '');
+      chip.textContent = r.status;
+      s.appendChild(chip);
+      const d = window.trCell(tr, r.deadline_label);
+      d.title = r.deadline_note;
+      window.trCell(tr, r.days_left, 'tr-num-c' + (r.days_left !== null && r.days_left <= 3 ? ' tr-urgent' : ''));
+      window.trCell(tr, r.value, 'tr-wide');
+      window.trCell(tr, r.why, 'tr-wide');
+      window.trCell(tr, r.source, 'tr-wide');
+      tbody.appendChild(tr);
+    });
+  });
+
+  dash.draw('awd', (tbody) => {
+    const g = dash.data('awards');
+    tbody.replaceChildren();
+    if (g.status !== 'ok') return;
+    g.data.forEach((r) => {
+      const tr = document.createElement('tr');
+      tr.dataset.key = r.id;
+      window.trCell(tr, r.reported);
+      window.trCell(tr, r.winner);
+      window.trLinkCell(tr, r.asset, r.url);
+      window.trCell(tr, r.segment, 'tr-wide');
+      window.trCell(tr, r.deal);
+      window.trCell(tr, r.source, 'tr-wide');
+      tbody.appendChild(tr);
+    });
+  });
+
+  dash.draw('segchart', (el) => {
+    const g = dash.data('bysegment');
+    el.replaceChildren();
+    if (g.status !== 'ok') return;
+    const data = g.data;
+    const W = Math.max(el.clientWidth, 280), rowH = 34, top = 6, bottom = 22;
+    const H = top + bottom + data.length * rowH;
+    const svg = d3.select(el).append('svg').attr('width', '100%').attr('viewBox', `0 0 ${W} ${H}`);
+    const probe = svg.append('text').attr('font-size', 12).style('font-family', 'var(--font-anthropic-sans)');
+    const left = d3.max(data, (d) => { probe.text(d.segment); return probe.node().getComputedTextLength(); }) + 12;
+    probe.remove();
+    const right = 28;
+    const max = d3.max(data, (d) => d.live) || 1;
+    const x = d3.scaleLinear([0, max], [left, W - right]);
+    const y = d3.scaleBand(data.map((d) => d.segment), [top, H - bottom]).padding(0.3);
+    const ticks = Math.min(max, 5);
+    svg.append('g').selectAll('line').data(x.ticks(ticks)).join('line')
+      .attr('x1', (d) => x(d)).attr('x2', (d) => x(d)).attr('y1', top).attr('y2', H - bottom)
+      .attr('stroke', 'var(--cds-chart-grid)').attr('stroke-width', 1);
+    svg.append('g').selectAll('text').data(x.ticks(ticks).filter(Number.isInteger)).join('text')
+      .attr('x', (d) => x(d)).attr('y', H - 6).attr('text-anchor', 'middle').attr('font-size', 11)
+      .attr('fill', 'var(--color-fg-muted)').text((d) => d);
+    svg.append('g').selectAll('text').data(data).join('text')
+      .attr('x', left - 8).attr('y', (d) => y(d.segment) + y.bandwidth() / 2).attr('dy', '0.35em')
+      .attr('text-anchor', 'end').attr('font-size', 12).attr('fill', 'var(--color-fg)').text((d) => d.segment);
+    const bars = svg.append('g').selectAll('g').data(data).join('g');
+    bars.append('rect').attr('x', x(0)).attr('y', (d) => y(d.segment)).attr('height', Math.min(y.bandwidth(), 28))
+      .attr('width', (d) => x(d.high) - x(0)).attr('rx', 3).attr('fill', dash.colors[1] || 'var(--color-bad)');
+    bars.append('rect').attr('x', (d) => x(d.high)).attr('y', (d) => y(d.segment)).attr('height', Math.min(y.bandwidth(), 28))
+      .attr('width', (d) => x(d.live) - x(d.high)).attr('rx', 3).attr('fill', dash.colors[0] || 'var(--cds-chart-muted)');
+    bars.append('text').attr('x', (d) => x(d.live) + 6).attr('y', (d) => y(d.segment) + Math.min(y.bandwidth(), 28) / 2)
+      .attr('dy', '0.35em').attr('font-size', 12).attr('fill', 'var(--color-fg-muted)').text((d) => d.live);
+    const tip = d3.select(el).append('div').attr('class', 'tr-tip').style('display', 'none');
+    bars.append('rect').attr('x', 0).attr('width', W).attr('y', (d) => y(d.segment) - 4).attr('height', y.bandwidth() + 8)
+      .attr('fill', 'transparent')
+      .on('mousemove', (event, d) => {
+        tip.style('display', 'block').call((t) => t.selectAll('*').remove());
+        tip.append('div').attr('class', 'tr-tip-h').text(d.segment);
+        tip.append('div').text(`Live: ${d.live}`);
+        tip.append('div').text(`High priority: ${d.high}`);
+        const [mx, my] = d3.pointer(event, el);
+        const tw = tip.node().offsetWidth;
+        tip.style('left', `${Math.min(mx + 12, el.clientWidth - tw - 4)}px`).style('top', `${my + 12}px`);
+      })
+      .on('mouseleave', () => tip.style('display', 'none'));
+  });
+
+  document.querySelectorAll('.tr-filter').forEach((el) => {
+    el.addEventListener('input', () => dash.draw('tbl'));
+    el.addEventListener('change', () => dash.draw('tbl'));
+  });
+  document.querySelectorAll('.tr-main th button[data-sort]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const key = btn.dataset.sort;
+      const cur = window.trSort;
+      window.trSort = { key, dir: cur.key === key ? -cur.dir : (key === 'score' || key === 'priority' ? -1 : 1) };
+      document.querySelectorAll('.tr-main th').forEach((th) => th.removeAttribute('aria-sort'));
+      const th = btn.closest('th');
+      if (th) th.setAttribute('aria-sort', window.trSort.dir === 1 ? 'ascending' : 'descending');
+      dash.draw('tbl');
+    });
+  });
+</script>
+
+<script>
+  // ---------- Global tender map ----------
+  window.trGlobeCmd = null;
+  // Aqua splash accents from the look's first three chart colors.
+  document.querySelectorAll('.tr-page').forEach((p) => ['--tr-a', '--tr-c', '--tr-d'].forEach((k, i) => { if (dash.colors && dash.colors[i]) p.style.setProperty(k, dash.colors[i]); }));
+  const trGlobeView = { india: { rot: [-79, -22], k: 3.1 }, world: { rot: [-60, -18], k: 1 } };
+
+  const trGStatusOk = (t, mode) => {
+    const live = ['Open', 'Closing soon', 'Verify date'];
+    if (mode === 'all') return true;
+    if (mode === 'closing') return t.status === 'Closing soon';
+    if (mode === 'high') return t.priority === 'High' && live.includes(t.status);
+    return live.includes(t.status);
+  };
+  const trGColor = (p) => (p === 'High' ? 'var(--color-bad)' : p === 'Medium' ? '#f5b83d' : '#eef3f6');
+  const trGRank = { High: 3, Medium: 2, Low: 1 };
+
+  const trGItem = (t) => {
+    const art = document.createElement('article');
+    art.className = 'tr-g-item';
+    const chips = document.createElement('div');
+    chips.className = 'tr-g-chips';
+    const chip = (text, cls) => { const s = document.createElement('span'); s.className = 'tr-chip' + (cls ? ' ' + cls : ''); s.textContent = text; chips.appendChild(s); };
+    chip(t.priority + ' · ' + t.score, window.trPriCls(t.priority));
+    chip(t.status, t.status === 'Closing soon' ? 'tr-urgent' : '');
+    chip(t.segment);
+    art.appendChild(chips);
+    const h = document.createElement('h4');
+    const ok = typeof t.url === 'string' && /^https?:\/\//.test(t.url);
+    if (ok) { const a = document.createElement('a'); a.href = t.url; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.textContent = t.tender; h.appendChild(a); } else { h.textContent = t.tender; }
+    art.appendChild(h);
+    const au = document.createElement('p'); au.className = 'tr-g-auth'; au.textContent = t.authority; art.appendChild(au);
+    const dl = document.createElement('dl');
+    const row = (k, v) => { if (v === null || v === undefined || v === '' || v === '-') return; const dt = document.createElement('dt'); dt.textContent = k; const dd = document.createElement('dd'); dd.textContent = String(v); dl.append(dt, dd); };
+    row('Deadline', t.deadline_label + (t.days_left !== null && t.days_left !== undefined ? ' (' + t.days_left + ' days left)' : ''));
+    row('Value', t.value);
+    row('EMD', t.emd);
+    row('Term', t.term);
+    row('Reference', t.ref);
+    art.appendChild(dl);
+    const para = (label, text) => { if (!text) return; const p = document.createElement('p'); const l = document.createElement('span'); l.className = 'tr-g-label'; l.textContent = label + ': '; p.append(l, document.createTextNode(text)); art.appendChild(p); };
+    para('Scope', t.scope);
+    para('Why it matters', t.why);
+    para('Next step', t.next_step);
+    if (ok) { const a = document.createElement('a'); a.className = 'tr-g-doc'; a.href = t.url; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.textContent = 'Open tender details ↗'; art.appendChild(a); }
+    const src = document.createElement('span'); src.className = 'tr-g-src'; src.textContent = 'Source: ' + t.source; art.appendChild(src);
+    return art;
+  };
+
+  dash.draw('globe', {
+    mount: (el) => {
+      el.replaceChildren();
+      const grid = document.createElement('div'); grid.className = 'tr-g-grid';
+      const stage = document.createElement('div'); stage.className = 'tr-g-stage';
+      const panel = document.createElement('div'); panel.className = 'tr-g-panel';
+      grid.append(stage, panel); el.appendChild(grid);
+      const svg = d3.select(stage).append('svg').attr('width', '100%');
+      const defs = svg.append('defs');
+      const gid = 'tr-g-ocean';
+      const grad = defs.append('radialGradient').attr('id', gid).attr('cx', '38%').attr('cy', '32%').attr('r', '75%');
+      grad.append('stop').attr('offset', '0%').style('stop-color', '#6cc3f2');
+      grad.append('stop').attr('offset', '55%').style('stop-color', '#1f6fae');
+      grad.append('stop').attr('offset', '100%').style('stop-color', '#0a2f57');
+      const shade = defs.append('radialGradient').attr('id', 'tr-g-shade').attr('cx', '38%').attr('cy', '32%').attr('r', '80%');
+      shade.append('stop').attr('offset', '55%').style('stop-color', '#000814').style('stop-opacity', 0);
+      shade.append('stop').attr('offset', '100%').style('stop-color', '#000814').style('stop-opacity', 0.38);
+      const gSphere = svg.append('path').attr('fill', `url(#${gid})`).attr('stroke', '#8fd3ff').attr('stroke-width', 2).attr('stroke-opacity', 0.85);
+      const gGrat = svg.append('path').attr('fill', 'none').attr('stroke', '#ffffff').attr('stroke-opacity', 0.14).attr('stroke-width', 0.6);
+      const gLand = svg.append('path').attr('fill', '#78a258').attr('stroke', '#4a6e31').attr('stroke-width', 0.6);
+      const gIce = svg.append('path').attr('fill', '#eef4f7').attr('stroke', '#b7c8d2').attr('stroke-width', 0.5);
+      const gShade = svg.append('path').attr('fill', 'url(#tr-g-shade)').attr('pointer-events', 'none');
+      const gPins = svg.append('g');
+      const tip = d3.select(stage).append('div').attr('class', 'tr-tip').style('display', 'none');
+      const s = { el, stage, panel, svg, gSphere, gGrat, gLand, gPins, tip, rot: trGlobeView.india.rot.slice(), k: trGlobeView.india.k, selected: null, spin: false, timer: null, last: null, data: null, w: 0, h: 0 };
+      const proj = d3.geoOrthographic().clipAngle(90).precision(0.6);
+      const path = d3.geoPath(proj);
+      s.proj = proj; s.path = path;
+      const grat = d3.geoGraticule10();
+      s.render = () => {
+        const R = Math.min(s.w, s.h) / 2 - 10;
+        proj.rotate(s.rot).scale(R * s.k).translate([s.w / 2, s.h / 2]);
+        gSphere.attr('d', path({ type: 'Sphere' }));
+        gGrat.attr('d', path(grat));
+        gLand.attr('d', s.land ? path(s.land) : null);
+        gIce.attr('d', s.ice ? path(s.ice) : null);
+        gShade.attr('d', path({ type: 'Sphere' }));
+        s.drawPins();
+      };
+      s.drawPins = () => {
+        const places = s.places || [];
+        const center = [-s.rot[0], -s.rot[1]];
+        const vis = [];
+        places.forEach((p) => {
+          if (d3.geoDistance([p.lon, p.lat], center) > Math.PI / 2 - 0.02) return;
+          const xy = proj([p.lon, p.lat]);
+          if (xy) vis.push({ ...p, x: xy[0], y: xy[1] });
+        });
+        // merge pins closer than 18px on screen
+        vis.sort((a, b) => b.count - a.count || b.top - a.top);
+        const clusters = [];
+        vis.forEach((p) => {
+          const c = clusters.find((q) => Math.hypot(q.x - p.x, q.y - p.y) < 18);
+          if (c) { c.members.push(p); c.count += p.count; c.top = Math.max(c.top, p.top); c.closing = c.closing || p.closing; if (trGRank[p.pri] > trGRank[c.pri]) c.pri = p.pri; }
+          else clusters.push({ x: p.x, y: p.y, members: [p], count: p.count, top: p.top, pri: p.pri, closing: p.closing, key: p.place });
+        });
+        const rr = (c) => 5 + 2.6 * Math.sqrt(c.count);
+        const sel = gPins.selectAll('g.tr-g-pin').data(clusters, (c) => c.members.map((m) => m.place).join('|'));
+        sel.exit().remove();
+        const enter = sel.enter().append('g').attr('class', 'tr-g-pin');
+        enter.append('circle').attr('class', 'tr-g-ring');
+        enter.append('circle').attr('class', 'tr-g-dotc');
+        enter.append('text').attr('class', 'tr-g-count').attr('text-anchor', 'middle').attr('dy', '0.35em');
+        const all = enter.merge(sel).attr('transform', (c) => `translate(${c.x},${c.y})`);
+        all.select('.tr-g-ring').attr('r', (c) => rr(c)).attr('fill', 'none').attr('stroke', 'var(--color-bad)').attr('stroke-width', 2)
+          .attr('display', (c) => (c.closing ? null : 'none')).attr('class', (c) => 'tr-g-ring' + (c.closing ? ' tr-g-pulse' : ''));
+        all.select('.tr-g-dotc').attr('r', (c) => rr(c)).attr('fill', (c) => trGColor(c.pri)).attr('fill-opacity', 0.92)
+          .attr('stroke', (c) => (c.members.some((m) => m.place === s.selected) ? '#ffe066' : '#ffffff'))
+          .attr('stroke-width', (c) => (c.members.some((m) => m.place === s.selected) ? 3 : 1.5));
+        all.select('.tr-g-count').text((c) => (c.count > 1 ? c.count : '')).attr('font-size', (c) => (c.count > 9 ? 10 : 9)).attr('fill', (c) => (c.pri === 'Low' ? '#12303a' : '#ffffff'));
+        all.on('mousemove', (event, c) => {
+          s.tip.style('display', 'block').call((t) => t.selectAll('*').remove());
+          const names = c.members.map((m) => m.place);
+          s.tip.append('div').attr('class', 'tr-tip-h').text(names.length > 3 ? names.slice(0, 3).join(', ') + ' +' + (names.length - 3) : names.join(', '));
+          s.tip.append('div').text(`${c.count} tender${c.count > 1 ? 's' : ''} · top score ${c.top}`);
+          if (c.closing) s.tip.append('div').text('Has tenders closing within 7 days');
+          const [mx, my] = d3.pointer(event, s.stage);
+          const tw = s.tip.node().offsetWidth;
+          s.tip.style('left', `${Math.max(4, Math.min(mx + 14, s.stage.clientWidth - tw - 4))}px`).style('top', `${my + 14}px`);
+        }).on('mouseleave', () => s.tip.style('display', 'none'))
+          .on('click', (event, c) => {
+            event.stopPropagation();
+            s.stopSpin();
+            s.tip.style('display', 'none');
+            if (c.members.length > 1) {
+              const lon = d3.mean(c.members, (m) => m.lon), lat = d3.mean(c.members, (m) => m.lat);
+              s.flyTo([-lon, -lat], Math.min(s.k * 2.6, 14), null);
+              s.showList(c.members);
+            } else {
+              s.selected = c.members[0].place;
+              s.showPlace(s.selected);
+              s.drawPins();
+              // on a phone the details sit under the globe: bring them into view
+              if (window.matchMedia('(max-width: 860px)').matches) setTimeout(() => s.panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 60);
+            }
+          });
+      };
+      s.showPlace = (place) => {
+        const items = (s.filtered || []).filter((t) => t.place === place).sort((a, b) => b.score - a.score);
+        panel.replaceChildren();
+        if (s.backList) { const b = document.createElement('button'); b.className = 'tr-g-back'; b.textContent = '← All places in view'; b.onclick = () => s.showList(s.backList); panel.appendChild(b); }
+        const h = document.createElement('h3'); h.textContent = place; panel.appendChild(h);
+        const sub = document.createElement('p'); sub.className = 'tr-g-sub';
+        const high = items.filter((t) => t.priority === 'High').length;
+        const closing = items.filter((t) => t.status === 'Closing soon').length;
+        sub.textContent = `${items.length} tender${items.length === 1 ? '' : 's'} · ${high} high priority · ${closing} closing within 7 days`;
+        panel.appendChild(sub);
+        if (!items.length) { const p = document.createElement('p'); p.className = 'tr-g-empty'; p.textContent = 'No tenders here match the map filters.'; panel.appendChild(p); }
+        items.forEach((t) => panel.appendChild(trGItem(t)));
+        panel.scrollTop = 0;
+      };
+      s.showList = (members) => {
+        s.backList = members;
+        panel.replaceChildren();
+        const h = document.createElement('h3'); h.textContent = `${members.length} places`; panel.appendChild(h);
+        const sub = document.createElement('p'); sub.className = 'tr-g-sub'; sub.textContent = 'Pick a place to see its tenders.'; panel.appendChild(sub);
+        const ul = document.createElement('ul'); ul.className = 'tr-g-places';
+        [...members].sort((a, b) => b.top - a.top || b.count - a.count).forEach((m) => {
+          const li = document.createElement('li'); const b = document.createElement('button');
+          const l = document.createElement('span'); l.textContent = m.place;
+          const r = document.createElement('span'); r.className = window.trPriCls(m.pri); r.textContent = `${m.count} · top ${m.top}`;
+          b.append(l, r); b.onclick = () => { s.selected = m.place; s.showPlace(m.place); s.drawPins(); };
+          li.appendChild(b); ul.appendChild(li);
+        });
+        panel.appendChild(ul);
+        panel.scrollTop = 0;
+      };
+      s.flyTo = (rot, k, done) => {
+        const r0 = s.rot.slice(), k0 = s.k;
+        const ir = d3.interpolate(r0, rot), ik = d3.interpolate(k0, k);
+        const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (s.fly) s.fly.stop();
+        if (reduce) { s.rot = rot; s.k = k; s.syncZoom(); s.render(); if (done) done(); return; }
+        s.fly = d3.timer((ms) => {
+          const tt = Math.min(1, ms / 900), e = d3.easeCubicInOut(tt);
+          s.rot = ir(e); s.k = ik(e); s.render();
+          if (tt >= 1) { s.fly.stop(); s.fly = null; s.syncZoom(); if (done) done(); }
+        });
+      };
+      s.stopSpin = () => { if (s.timer) { s.timer.stop(); s.timer = null; } s.spin = false; document.querySelectorAll('.tr-spin').forEach((b) => b.setAttribute('aria-pressed', 'false')); };
+      // Spin runs only when someone presses the globe button, and stops on the next press or any drag, so it also runs with reduced motion on.
+      s.startSpin = () => {
+        if (s.timer) s.timer.stop();
+        s.spin = true; document.querySelectorAll('.tr-spin').forEach((b) => b.setAttribute('aria-pressed', 'true'));
+        let prev = null;
+        s.timer = d3.timer((ms) => { const dt = prev === null ? 0 : Math.min(64, ms - prev); prev = ms; s.rot = [s.rot[0] + dt * 0.012, s.rot[1], 0]; s.render(); });
+      };
+      // The buttons call this directly, so a press never waits on a redraw of the whole map.
+      s.cmd = (c) => {
+        if (c === 'india' || c === 'world') { s.stopSpin(); s.flyTo(trGlobeView[c].rot.slice(), trGlobeView[c].k, null); }
+        else if (c === 'spin') {
+          if (s.spin) s.stopSpin();
+          else if (s.k > 1.6) { s.flyTo([s.rot[0], -18], 1, () => s.startSpin()); document.querySelectorAll('.tr-spin').forEach((b) => b.setAttribute('aria-pressed', 'true')); }
+          else s.startSpin();
+        }
+      };
+      window.trGlobe = s;
+      const zoom = d3.zoom().scaleExtent([1, 14]).clickDistance(4)
+        .on('start', () => { s.stopSpin(); if (s.fly) { s.fly.stop(); s.fly = null; } s.tip.style('display', 'none'); })
+        .on('zoom', (event) => {
+          const t = event.transform;
+          if (s.last) {
+            const dx = t.x - s.last.x, dy = t.y - s.last.y;
+            if (event.sourceEvent && event.sourceEvent.type !== 'wheel' && t.k === s.last.k) {
+              const R = Math.min(s.w, s.h) / 2 - 10;
+              const deg = 180 / (Math.PI * R * s.k);
+              s.rot = [s.rot[0] + dx * deg, Math.max(-85, Math.min(85, s.rot[1] - dy * deg)), 0];
+            }
+          }
+          s.k = t.k; s.last = { x: t.x, y: t.y, k: t.k };
+          s.render();
+        });
+      s.zoom = zoom;
+      s.syncZoom = () => { s.svg.call(zoom.transform, d3.zoomIdentity.scale(s.k)); s.last = { x: 0, y: 0, k: s.k }; };
+      svg.call(zoom).on('dblclick.zoom', null);
+      return s;
+    },
+    update: (el, s) => {
+      const g = dash.data('tenders'), wd = dash.data('world');
+      const W = Math.max(280, s.stage.clientWidth || el.clientWidth);
+      const H = W < 600 ? Math.max(260, Math.min(W, 480)) : Math.max(360, Math.min(560, W)); // a square globe on a phone
+      s.w = W; s.h = H;
+      s.svg.attr('viewBox', `0 0 ${W} ${H}`).attr('height', H);
+      if (wd.status === 'ok') {
+        const feats = wd.data.map((r) => ({ type: 'Feature', geometry: typeof r.geometry === 'string' ? JSON.parse(r.geometry) : r.geometry }));
+        const icy = (f) => { const lat = d3.geoCentroid(f)[1]; return lat > 62 || lat < -60; }; // Greenland, the Arctic islands and Antarctica in ice white
+        s.land = { type: 'FeatureCollection', features: feats.filter((f) => !icy(f)) };
+        s.ice = { type: 'FeatureCollection', features: feats.filter(icy) };
+      }
+      if (g.status !== 'ok') {
+        s.places = []; s.filtered = [];
+        s.panel.replaceChildren();
+        const p = document.createElement('p'); p.className = 'tr-g-empty'; p.textContent = g.status === 'error' ? 'Failed to load the tender list.' : 'Loading tenders…'; s.panel.appendChild(p);
+        s.syncZoom(); s.render();
+        return;
+      }
+      const val = (sel) => { const e = document.querySelector(sel); return e ? e.value : ''; };
+      const mode = val('.tr-gst') || 'live', seg = val('.tr-gseg');
+      const filtered = g.data.filter((t) => trGStatusOk(t, mode) && (!seg || t.segment === seg));
+      s.filtered = filtered;
+      const byPlace = d3.group(filtered.filter((t) => typeof t.lat === 'number' && typeof t.lon === 'number'), (t) => t.place);
+      s.places = [...byPlace].map(([place, ts]) => ({
+        place, lat: ts[0].lat, lon: ts[0].lon, count: ts.length,
+        top: d3.max(ts, (t) => t.score),
+        pri: ts.reduce((p, t) => (trGRank[t.priority] > trGRank[p] ? t.priority : p), 'Low'),
+        closing: ts.some((t) => t.status === 'Closing soon'),
+      }));
+      const unplaced = filtered.filter((t) => typeof t.lat !== 'number').length;
+      // commands from the buttons
+      const cmd = window.trGlobeCmd; window.trGlobeCmd = null;
+      if (cmd) s.cmd(cmd);
+      // selection: keep it if still on the map, else pick the strongest place
+      if (!s.selected || !s.places.some((p) => p.place === s.selected)) {
+        const best = [...s.places].sort((a, b) => b.top - a.top || b.count - a.count)[0];
+        s.selected = best ? best.place : null; s.backList = null;
+      }
+      if (s.selected) s.showPlace(s.selected);
+      else { s.panel.replaceChildren(); const p = document.createElement('p'); p.className = 'tr-g-empty'; p.textContent = 'No tenders match the map filters.'; s.panel.appendChild(p); }
+      if (unplaced) { const p = document.createElement('p'); p.className = 'tr-g-empty'; p.textContent = `${unplaced} matching tender${unplaced === 1 ? ' has' : 's have'} no map location yet; see the table below.`; s.panel.appendChild(p); }
+      if (!s.last) s.syncZoom();
+      s.render();
+    },
+    unmount: (el, s) => { if (s.timer) s.timer.stop(); if (s.fly) s.fly.stop(); if (window.trGlobe === s) window.trGlobe = null; },
+  });
+
+  document.querySelectorAll('.tr-gfilter').forEach((e) => e.addEventListener('change', () => dash.draw('globe')));
+  document.querySelectorAll('[data-globe-cmd]').forEach((b) => b.addEventListener('click', () => {
+    const g = window.trGlobe;
+    if (g && g.cmd && g.w) g.cmd(b.dataset.globeCmd);
+    else { window.trGlobeCmd = b.dataset.globeCmd; dash.draw('globe'); } // the map has not drawn yet: it runs the command when it does
+  }));
+</script>
