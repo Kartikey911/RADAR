@@ -102,6 +102,12 @@
   .tr-g-panel { border-color: color-mix(in srgb, var(--tr-a, #1aa6a6) 35%, var(--color-border-line)); }
   .tr-g-stage { border-radius: var(--cds-radius); background: radial-gradient(closest-side, color-mix(in srgb, #1f6fae 14%, transparent), transparent); }
 
+  /* Times OOH logo, top right of the header, on a white chip so it reads in dark mode too */
+  .tr-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: var(--cds-gap-lg); align-items: start; }
+  .tr-head > :not(.tr-logo) { grid-column: 1; }
+  .tr-logo { grid-column: 2; grid-row: 1 / span 2; justify-self: end; height: 52px; width: auto; padding: 8px 12px; background: #ffffff; border-radius: var(--cds-radius); box-shadow: 0 0 0 1px var(--color-border-line); }
+  @media (max-width: 640px) { .tr-head { grid-template-columns: minmax(0, 1fr); } .tr-logo { grid-column: 1; grid-row: auto; justify-self: start; height: 34px; padding: 6px 8px; margin-bottom: var(--cds-gap-sm); } }
+
   /* Spin button: a globe with turning arrows */
   .tr-spin { display: inline-flex; align-items: center; justify-content: center; padding: var(--cds-pad-xs); line-height: 0; }
   .tr-spin svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
@@ -159,6 +165,7 @@
 
 <div class="tr-page">
   <header class="tr-head" id="top">
+    <img class="tr-logo" src="/_blob/6db8fc5e41bb85a222da93e41849203f" alt="Times OOH, a Times Group company" width="640" height="153">
     <h1>Ad-rights tender radar</h1>
     <p class="tr-take"><b data-draw="kpi" data-source="kpis" data-field="open">—</b> airport, metro, rail, bus and city-media ad-rights tenders are open now, and <b data-draw="kpi" data-source="kpis" data-field="closing">—</b> of them close within 7 days. <b data-draw="kpi" data-source="kpis" data-field="verify">—</b> more need their deadline checked today. Last refreshed <b data-draw="kpi" data-source="kpis" data-field="as_of">—</b>.</p>
   </header>

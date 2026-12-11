@@ -9,6 +9,11 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 TENDERS, AWARDS = sys.argv[1], sys.argv[2]
 OUT = sys.argv[3] if len(sys.argv) > 3 else os.path.join(HERE, '..', 'index.html')
 page = open(os.path.join(HERE, 'page.html')).read()
+# the dashboard loads its logo from its own asset store; the site carries it inside the file
+import base64
+_logo = os.path.join(HERE, 'logo.png')
+if os.path.exists(_logo):
+    page = re.sub(r'src="/_blob/[0-9a-f]+"', 'src="data:image/png;base64,' + base64.b64encode(open(_logo, 'rb').read()).decode() + '"', page)
 style = re.search(r'<style>(.*?)</style>', page, re.S).group(1)
 body = page[page.index('</style>') + len('</style>'):]
 body = body.replace('<meta name="dash-one-writer">', '')
