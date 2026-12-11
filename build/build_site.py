@@ -9,11 +9,17 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 TENDERS, AWARDS = sys.argv[1], sys.argv[2]
 OUT = sys.argv[3] if len(sys.argv) > 3 else os.path.join(HERE, '..', 'index.html')
 page = open(os.path.join(HERE, 'page.html')).read()
-# the dashboard loads its logo from its own asset store; the site carries it inside the file
-import base64
-_logo = os.path.join(HERE, 'logo.png')
-if os.path.exists(_logo):
-    page = re.sub(r'src="/_blob/[0-9a-f]+"', 'src="data:image/png;base64,' + base64.b64encode(open(_logo, 'rb').read()).decode() + '"', page)
+# the dashboard loads its logo and fonts from its own asset store (/_blob/<id>); the site carries
+# them inside the file, from build/assets/<id>.<ext>
+import base64, glob
+MIME = {'.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.woff': 'font/woff'}
+def _inline(m):
+    hits = glob.glob(os.path.join(HERE, 'assets', m.group(1) + '.*'))
+    if not hits:
+        return m.group(0)
+    ext = os.path.splitext(hits[0])[1]
+    return 'data:' + MIME.get(ext, 'application/octet-stream') + ';base64,' + base64.b64encode(open(hits[0], 'rb').read()).decode()
+page = re.sub(r'/_blob/([0-9a-f]{16,})', _inline, page)
 style = re.search(r'<style>(.*?)</style>', page, re.S).group(1)
 body = page[page.index('</style>') + len('</style>'):]
 body = body.replace('<meta name="dash-one-writer">', '')
@@ -54,8 +60,7 @@ TOKENS = r"""
   *, *::before, *::after { box-sizing: border-box; }
   html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   body { margin: 0; background: var(--color-bg); color: var(--color-fg); font-family: var(--font-anthropic-sans); font-size: var(--cds-font-size-body); line-height: 1.45; }
-  #dash-root { max-width: 1440px; margin: 0 auto; padding: 24px; padding-left: max(24px, env(safe-area-inset-left)); padding-right: max(24px, env(safe-area-inset-right)); }
-  @media (max-width: 640px) { #dash-root { padding: 12px; padding-left: max(12px, env(safe-area-inset-left)); padding-right: max(12px, env(safe-area-inset-right)); } }
+  #dash-root { margin: 0; padding: 0; }
   .dash-select { font: inherit; font-size: var(--cds-font-size-caption); color: var(--color-fg); background-color: var(--color-bg); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius);
     padding: var(--cds-pad-xs) 28px var(--cds-pad-xs) var(--cds-pad-sm); -webkit-appearance: none; appearance: none; cursor: pointer;
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%237a8b94' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
@@ -95,7 +100,7 @@ SHIM = r"""
       if (started) run(name);
     },
     onData(fn) { hooks.push(fn); if (started) fn(); },
-    params() { return {}; }, setParams() {}, resetParams() {}, setLink() {}, refresh() {},
+    params() { return {}; }, setParams() {}, resetParams() {}, setLink(v) { try { history.replaceState(null, '', '#' + v); } catch (e) {} }, refresh() {},
   };
   window.dashStart = () => {
     started = true;
@@ -130,7 +135,6 @@ html = f"""<!DOCTYPE html>
 <body>
 <div id="dash-root">
 {body.strip()}
-<p class="tr-snap">Snapshot of the RADAR dashboard with data as of {as_of}. Check dates on the official portal before bidding.</p>
 </div>
 <script>dashStart();</script>
 </body>

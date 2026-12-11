@@ -1,802 +1,870 @@
 <meta name="dash-one-writer">
+<meta name="dash-form" content="dashboard">
 <style>
-  .tr-page { font-family: var(--font-anthropic-sans); color: var(--color-fg); display: grid; gap: var(--cds-gap-lg); }
-  .tr-head h1 { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); margin: 0 0 var(--cds-gap-xs); }
-  .tr-take { margin: 0; color: var(--color-fg-muted); font-size: var(--cds-font-size-body); max-width: 60rem; }
-  .tr-page b { font-weight: 600; color: var(--color-fg); }
-  .tr-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr)); gap: var(--cds-gap-md); }
-  .tr-tile, .tr-card { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-lg); }
-  .tr-tile p { margin: 0; color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); }
-  .tr-tile .tr-num { display: block; font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); font-variant-numeric: tabular-nums; color: var(--color-fg); margin-top: var(--cds-gap-xs); min-height: 1.3em; }
-  .tr-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); gap: var(--cds-gap-md); align-items: stretch; }
-  .tr-card h2 { font-size: var(--cds-font-size-heading); font-weight: var(--cds-font-weight-medium); margin: 0; }
-  .tr-note { margin: var(--cds-gap-xs) 0 var(--cds-gap-md); color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); }
-  .tr-scroll { max-height: 34rem; overflow: auto; }
-  .tr-table { width: 100%; border-collapse: collapse; font-size: var(--cds-font-size-caption); font-variant-numeric: tabular-nums; }
-  .tr-table th { position: sticky; top: 0; background: var(--color-panel); text-align: left; font-weight: var(--cds-font-weight-medium); color: var(--color-fg-muted); border-bottom: 1px solid var(--color-border-line); padding: var(--cds-pad-xs); white-space: nowrap; z-index: 1; }
-  .tr-table td { border-bottom: 1px solid var(--color-border-line); padding: var(--cds-pad-xs); vertical-align: top; }
-  .tr-table th button { all: unset; cursor: pointer; }
-  .tr-table th button:hover { color: var(--color-fg); }
-  .tr-table a { color: var(--color-fg); text-decoration: underline; text-decoration-color: var(--color-border-line); text-underline-offset: 2px; }
-  .tr-table a:hover { text-decoration-color: var(--color-fg); }
-  .tr-num-c { text-align: right; }
-  .tr-chip { display: inline-block; padding: 0 var(--cds-pad-xs); border-radius: var(--cds-radius); border: 1px solid var(--color-border-line); white-space: nowrap; }
-  .tr-hi { color: var(--color-bad); font-weight: 600; }
-  .tr-med { color: var(--color-warn); }
-  .tr-urgent { color: var(--color-bad); font-weight: 600; }
-  .tr-controls { display: flex; flex-wrap: wrap; gap: var(--cds-gap-sm); margin-bottom: var(--cds-gap-md); }
-  .tr-controls input { font: inherit; font-size: var(--cds-font-size-caption); padding: var(--cds-pad-xs) var(--cds-pad-sm); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); background-color: var(--color-bg); color: var(--color-fg); min-width: 14rem; flex: 1 1 14rem; }
-  .tr-chart { position: relative; min-height: 220px; }
-  .tr-tip { position: absolute; pointer-events: none; background: var(--cds-surface-popover); border: 1px solid var(--cds-border); border-radius: var(--cds-radius); box-shadow: var(--cds-shadow-popover); padding: var(--cds-pad-xs) var(--cds-pad-sm); font-size: var(--cds-font-size-caption); white-space: nowrap; }
-  .tr-tip .tr-tip-h { color: var(--cds-text-secondary); }
-  .tr-legend { display: flex; gap: var(--cds-gap-md); font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin-top: var(--cds-gap-sm); }
-  .tr-sw { display: inline-block; width: .7rem; height: .7rem; border-radius: 2px; margin-right: .35rem; vertical-align: -1px; }
-  .tr-foot summary { cursor: pointer; font-weight: var(--cds-font-weight-medium); }
-  .tr-foot dl { display: grid; grid-template-columns: minmax(8rem, 12rem) 1fr; gap: var(--cds-gap-xs) var(--cds-gap-md); font-size: var(--cds-font-size-caption); margin: var(--cds-gap-md) 0 0; }
-  .tr-foot dt { color: var(--color-fg-muted); }
-  .tr-foot dd { margin: 0; }
-  [data-dash-source-state=refreshing] { opacity: .5; transition: opacity var(--cds-dur-slow); }
-  [data-dash-source-state=empty] { color: transparent; }
-  @media (max-width: 900px) { .tr-wide { display: none; } }
+@font-face{font-family:"Plus Jakarta Sans";font-style:normal;font-weight:400;font-display:swap;src:url(/_blob/e6710e924c49eae05e6f687a84f3949f) format("woff2")}
+@font-face{font-family:"Plus Jakarta Sans";font-style:normal;font-weight:500;font-display:swap;src:url(/_blob/f08ea9d5a76b12736422329ae579fe7a) format("woff2")}
+@font-face{font-family:"Plus Jakarta Sans";font-style:normal;font-weight:600;font-display:swap;src:url(/_blob/e97a5e5bfaae1e036def5984a7ebc762) format("woff2")}
+@font-face{font-family:"Plus Jakarta Sans";font-style:normal;font-weight:700;font-display:swap;src:url(/_blob/3f0c024dc20459cf32c4fdd6601f9ee7) format("woff2")}
+@font-face{font-family:"Plus Jakarta Sans";font-style:normal;font-weight:800;font-display:swap;src:url(/_blob/1bed29f5ec07aea29ad6ddf97b7ec981) format("woff2")}
+.radarooh{
+  --bg:#e9eef5; --panel:#ffffff; --panel2:#f1f5fa; --line:#d6dee9; --fg:#0f2440; --muted:#55657d;
+  --accent:#0b63ce; --accent-ink:#ffffff; --accent-text:#0b56b3; --accent2:#0e8fa3;
+  --crit:#d92d20; --warn:#dc6803; --med:#c98a00; --ok:#079455; --low:#8a96a8;
+  --s-air:#1570ef; --s-metro:#6941c6; --s-rail:#079455; --s-bus:#dc6803; --s-city:#c11574;
+  --navy:#0b2545; --shadow:0 18px 48px rgba(11,37,69,.18); --solid:#ffffff;
+  --disp:"Plus Jakarta Sans","Segoe UI",system-ui,sans-serif; --body:"Plus Jakarta Sans","Segoe UI",system-ui,sans-serif;
+  color-scheme:light;
+}
+@media (prefers-reduced-motion:reduce){.radarooh *,.radarooh *::before,.radarooh *::after{animation:none!important;transition:none!important}}
+.radarooh *,.radarooh *::before,.radarooh *::after{box-sizing:border-box}
+.radarooh{background:linear-gradient(180deg,#e4ebf4,#edf1f6 40%,#e6edf5) fixed;color:var(--fg);font:400 15px/1.5 var(--body);-webkit-text-size-adjust:100%}
+.radarooh h1,.radarooh h2,.radarooh h3,.radarooh h4{font-family:var(--disp);font-weight:700;margin:0;text-wrap:balance;letter-spacing:-.01em}
+.radarooh button,.radarooh input,.radarooh select,.radarooh textarea{font:inherit;color:inherit}
+.radarooh button{cursor:pointer}
+.radarooh a{color:inherit}
+.radarooh :focus-visible{outline:3px solid color-mix(in srgb,var(--accent) 55%,transparent);outline-offset:2px;border-radius:6px}
+.radarooh .num{font-family:var(--disp);font-variant-numeric:tabular-nums;font-weight:800}
+@keyframes rise{from{opacity:0;transform:translateY(16px) scale(.97)}to{opacity:1;transform:none}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes ping{0%{transform:scale(.6);opacity:.9}100%{transform:scale(2.4);opacity:0}}
+.radarooh .app{display:grid;grid-template-columns:92px minmax(0,1fr);min-height:100%}
+.radarooh .rail{background:linear-gradient(180deg,#0b2545,#0d2f5a);position:sticky;top:0;height:100vh;display:flex;flex-direction:column;padding:12px 8px;gap:4px;z-index:5;color:#fff}
+.radarooh .brand{display:grid;place-items:center;height:56px;margin-bottom:8px}
+.radarooh .brand i{width:40px;height:40px;border-radius:50%;background:conic-gradient(from 0deg,#4cc3ff 0 80deg,transparent 80deg);border:2px solid #4cc3ff;position:relative;animation:spin 5s linear infinite}
+.radarooh .brand i::after{content:"";position:absolute;inset:14px;border-radius:50%;background:#fff}
+.radarooh .rail a{display:flex;flex-direction:column;align-items:center;text-align:center;line-height:1.2;gap:4px;padding:10px 2px;border-radius:12px;text-decoration:none;color:#a9bdd8;font-size:11.5px;font-weight:600;position:relative;transition:all .2s}
+.radarooh .rail a svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;transition:transform .25s}
+.radarooh .rail a:hover{background:rgba(255,255,255,.08);color:#fff}
+.radarooh .rail a:hover svg{transform:scale(1.12)}
+.radarooh .rail a.on{color:#fff;background:var(--accent);box-shadow:0 8px 20px rgba(11,99,206,.5)}
+.radarooh .rail a b{position:absolute;top:3px;right:8px;min-width:18px;height:18px;padding:0 4px;border-radius:9px;background:var(--crit);color:#fff;font:800 11px/18px var(--body);text-align:center}
+.radarooh .main{min-width:0;display:flex;flex-direction:column}
+.radarooh .scope{--line:rgba(255,255,255,.22);position:sticky;top:0;z-index:4;background:linear-gradient(90deg,#0b2545,#12407a 60%,#0f5b86);color:#fff;padding:10px 22px;display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;box-shadow:0 6px 20px rgba(11,37,69,.22)}
+.radarooh .scope h1{font-size:25px;line-height:1;margin-right:6px;font-weight:800;letter-spacing:.03em}
+.radarooh .scope h1 small{display:block;font:500 12px/1.3 var(--body);color:#b9cbe3;letter-spacing:0}
+.radarooh .search{flex:1 1 220px;max-width:340px;position:relative}
+.radarooh .search input{width:100%;padding:9px 12px 9px 36px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.12);color:#fff}
+.radarooh .search input::placeholder{color:#b9cbe3}
+.radarooh .search svg{position:absolute;left:11px;top:10px;width:17px;height:17px;stroke:#b9cbe3;fill:none;stroke-width:2}
+.radarooh .seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:rgba(255,255,255,.1)}
+.radarooh .seg button{border:0;background:none;padding:8px 13px;font-weight:600;font-size:14px;color:#c9d7ea;transition:background .2s,color .2s}
+.radarooh .seg button[aria-pressed=true]{background:#fff;color:var(--navy)}
+.radarooh .chips{display:flex;flex-wrap:wrap;gap:6px}
+.radarooh .chip{border:1px solid var(--line);background:rgba(255,255,255,.1);border-radius:999px;padding:6px 12px 6px 10px;font-weight:600;font-size:13.5px;display:inline-flex;align-items:center;gap:6px;color:#dbe6f4;transition:all .2s}
+.radarooh .chip i{width:9px;height:9px;border-radius:50%;background:color-mix(in srgb,var(--c) 60%,#fff)}
+.radarooh .chip:hover{background:rgba(255,255,255,.2);color:#fff}
+.radarooh .chip[aria-pressed=true]{color:var(--navy);border-color:#fff;background:#fff}
+.radarooh .chip[aria-pressed=true] i{background:var(--c)}
+.radarooh .snap{margin-left:auto;font-size:12.5px;color:#b9cbe3;text-align:right}
+.radarooh .view{display:none;padding:18px 22px 28px;gap:16px}
+.radarooh .view.on{display:grid}
+.radarooh .view.on>*{animation:rise .55s cubic-bezier(.2,.8,.2,1) both}
+.radarooh .view.on>*:nth-child(2){animation-delay:.07s}
+.radarooh .view.on>*:nth-child(3){animation-delay:.14s}
+.radarooh .view.on>*:nth-child(4){animation-delay:.21s}
+.radarooh .card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;min-width:0;box-shadow:0 2px 4px rgba(11,37,69,.04),0 10px 28px rgba(11,37,69,.07)}
+.radarooh .card>h2,.radarooh .rhead h2{font-size:20px;margin-bottom:2px}
+.radarooh .sub{color:var(--muted);font-size:14px;margin:0 0 12px;max-width:70ch}
+.radarooh .pill{display:inline-flex;align-items:center;gap:5px;border-radius:6px;padding:1px 8px;font-size:12.5px;font-weight:700;white-space:nowrap;background:color-mix(in srgb,var(--c,var(--low)) 13%,transparent);color:var(--c,var(--muted))}
+.radarooh .pill.solid{background:var(--c);color:#fff}
+.radarooh .dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--c);flex:none}
+.radarooh .btn{border:1px solid var(--line);background:#fff;border-radius:10px;padding:8px 14px;font-weight:600;font-size:14px;text-decoration:none;display:inline-flex;align-items:center;gap:6px;transition:all .18s}
+.radarooh .btn:hover{border-color:var(--accent);transform:translateY(-1px);box-shadow:0 6px 14px rgba(11,99,206,.16)}
+.radarooh .btn:active{transform:scale(.97)}
+.radarooh .btn.pri{background:linear-gradient(180deg,#1273e6,#0b5cc0);border-color:#0b5cc0;color:#fff;box-shadow:0 6px 16px rgba(11,99,206,.32)}
+.radarooh .btn[aria-pressed=true]{background:var(--navy);color:#fff;border-color:var(--navy)}
+.radarooh .empty{color:var(--muted);padding:18px 4px}
+.radarooh .tip{position:absolute;pointer-events:none;z-index:3;background:#0b2545;color:#fff;box-shadow:var(--shadow);border-radius:10px;padding:8px 11px;font-size:13px;max-width:260px;display:none}
+.radarooh .tip b{display:block;font-weight:700;line-height:1.25}
+.radarooh .tip span{color:#c6d3e6}
+.radarooh .act{display:flex;flex-direction:column;max-height:640px;overflow:auto;margin:0 -6px}
+.radarooh .arow{display:grid;grid-template-columns:62px minmax(0,1fr);gap:12px;align-items:center;padding:10px 6px;border:0;border-top:1px solid var(--line);background:none;text-align:left;border-radius:10px;width:100%;transition:background .15s,transform .15s}
+.radarooh .arow:hover{background:var(--panel2);transform:translateX(3px)}
+.radarooh .arow .d{font:800 28px/1 var(--disp);text-align:center;color:var(--c);font-variant-numeric:tabular-nums}
+.radarooh .arow .d small{display:block;font:600 11px/1.3 var(--body);color:var(--muted)}
+.radarooh .arow h4{font:700 14.5px/1.3 var(--body);margin:0 0 3px}
+.radarooh .arow p{margin:0;font-size:13px;color:var(--muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.radarooh .bars{display:grid;gap:10px}
+.radarooh .bar{display:grid;grid-template-columns:120px minmax(0,1fr) 34px;gap:10px;align-items:center;font-size:14px}
+.radarooh .bar .t{height:20px;border-radius:6px;background:var(--panel2);overflow:hidden;display:flex}
+.radarooh .bar .t i{display:block;height:100%;width:0;transition:width 1s cubic-bezier(.2,.8,.2,1)}
+.radarooh .bar .n{font:800 16px var(--disp);text-align:right;font-variant-numeric:tabular-nums}
+.radarooh .hint{margin:auto;text-align:center;color:var(--muted);padding:20px}
+.radarooh .hint i{display:block;width:54px;height:54px;border-radius:50%;margin:0 auto 14px;background:linear-gradient(135deg,#1273e6,#0e8fa3);position:relative}
+.radarooh .hint i::after{content:"";position:absolute;inset:0;border-radius:50%;border:2px solid #4cc3ff;animation:ping 1.6s ease-out infinite}
+.radarooh .hint h3{color:var(--fg);font-size:20px}
+.radarooh .rhead{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+@media (max-width:820px){.radarooh .app{grid-template-columns:1fr}
+.radarooh .rail{position:sticky;top:0;height:auto;flex-direction:row;overflow-x:auto;padding:6px 8px}
+.radarooh .brand{display:none}
+.radarooh .rail a{flex:0 0 74px}
+.radarooh .scope{position:static;padding:10px 16px}
+.radarooh .snap{margin-left:0;text-align:left}
+.radarooh .view{padding:16px}
 
-  .tr-globe-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: var(--cds-gap-md); }
-  .tr-globe-head .tr-note { max-width: 40rem; }
-  .tr-globe-ctl { margin-bottom: 0; align-items: center; }
-  .tr-btn { font: inherit; font-size: var(--cds-font-size-caption); padding: var(--cds-pad-xs) var(--cds-pad-sm); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); background-color: var(--color-bg); color: var(--color-fg); cursor: pointer; }
-  .tr-btn:hover { border-color: var(--color-fg-muted); }
-  .tr-btn[aria-pressed=true] { background-color: var(--color-fg); color: var(--color-bg); border-color: var(--color-fg); }
-  .tr-globe-wrap { margin-top: var(--cds-gap-md); min-height: 520px; }
-  .tr-g-grid { display: grid; grid-template-columns: minmax(0, 3fr) minmax(min(100%, 20rem), 2fr); gap: var(--cds-gap-md); align-items: stretch; }
-  @media (max-width: 860px) { .tr-g-grid { grid-template-columns: 1fr; } }
-  .tr-g-stage { position: relative; min-height: 520px; touch-action: none; cursor: grab; user-select: none; }
-  .tr-g-stage:active { cursor: grabbing; }
-  .tr-g-stage svg { display: block; }
-  .tr-g-pin { cursor: pointer; }
-  .tr-g-count { pointer-events: none; font-weight: 600; }
-  .tr-g-panel { border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); background: var(--color-bg); max-height: 520px; overflow: auto; padding: var(--cds-pad-md); }
-  .tr-g-panel h3 { margin: 0; font-size: var(--cds-font-size-heading); font-weight: var(--cds-font-weight-medium); }
-  .tr-g-sub { margin: var(--cds-gap-xs) 0 var(--cds-gap-md); color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); }
-  .tr-g-item { border-top: 1px solid var(--color-border-line); padding: var(--cds-pad-md) 0; font-size: var(--cds-font-size-caption); }
-  .tr-g-item h4 { margin: var(--cds-gap-xs) 0 2px; font-size: var(--cds-font-size-body); font-weight: var(--cds-font-weight-medium); line-height: 1.35; }
-  .tr-g-item h4 a { color: var(--color-fg); text-decoration: underline; text-decoration-color: var(--color-border-line); text-underline-offset: 2px; }
-  .tr-g-item h4 a:hover { text-decoration-color: var(--color-fg); }
-  .tr-g-auth { color: var(--color-fg-muted); margin: 0 0 var(--cds-gap-sm); }
-  .tr-g-chips { display: flex; flex-wrap: wrap; gap: var(--cds-gap-xs); }
-  .tr-g-item dl { display: grid; grid-template-columns: 6.5rem 1fr; gap: 2px var(--cds-gap-sm); margin: var(--cds-gap-sm) 0; font-variant-numeric: tabular-nums; }
-  .tr-g-item dt { color: var(--color-fg-muted); }
-  .tr-g-item dd { margin: 0; }
-  .tr-g-item p { margin: var(--cds-gap-xs) 0; line-height: 1.45; }
-  .tr-g-label { color: var(--color-fg-muted); }
-  .tr-g-doc { display: inline-block; margin-top: var(--cds-gap-sm); padding: var(--cds-pad-xs) var(--cds-pad-sm); border-radius: var(--cds-radius); background-color: var(--color-fg); color: var(--color-bg); text-decoration: none; font-weight: var(--cds-font-weight-medium); }
-  .tr-g-doc:hover { opacity: .85; }
-  .tr-g-src { color: var(--color-fg-muted); margin-left: var(--cds-gap-sm); }
-  .tr-g-empty { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); }
-  .tr-g-places { list-style: none; margin: 0; padding: 0; }
-  .tr-g-places li { border-top: 1px solid var(--color-border-line); }
-  .tr-g-places button { all: unset; display: flex; justify-content: space-between; width: 100%; box-sizing: border-box; padding: var(--cds-pad-xs) 0; cursor: pointer; font-size: var(--cds-font-size-caption); }
-  .tr-g-places button:hover { color: var(--color-fg-muted); }
-  .tr-g-back { all: unset; cursor: pointer; font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin-bottom: var(--cds-gap-sm); display: inline-block; }
-  .tr-g-legend { display: flex; flex-wrap: wrap; gap: var(--cds-gap-md); font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin-top: var(--cds-gap-sm); }
-  .tr-g-dot { display: inline-block; width: .7rem; height: .7rem; border-radius: 50%; margin-right: .35rem; vertical-align: -1px; }
-  .tr-g-ringkey { display: inline-block; width: .7rem; height: .7rem; border-radius: 50%; margin-right: .35rem; vertical-align: -1px; border: 2px solid var(--color-bad); box-sizing: border-box; }
-  @media (prefers-reduced-motion: no-preference) {
-    .tr-g-pulse { transform-box: fill-box; transform-origin: center; animation: tr-g-pulse 2.2s var(--cds-ease-out) infinite; }
-    @keyframes tr-g-pulse { 0% { transform: scale(1); opacity: .9; } 100% { transform: scale(2.4); opacity: 0; } }
-  }
+}
+.radarooh .hero{position:relative;display:grid;grid-template-columns:minmax(280px,340px) minmax(0,1fr) minmax(300px,380px);gap:18px;border-radius:28px;padding:22px;overflow:hidden;
+  color:#fff;--fg:#fff;--muted:#bfd0e6;--line:rgba(255,255,255,.2);--panel2:rgba(255,255,255,.1);--crit:#ff7a6b;--warn:#ffa94d;--med:#ffd15c;--ok:#4fd69c;--low:#a9b8cf;--accent:#6cc4ff;--s-air:#6cb6ff;--s-metro:#b79cff;--s-rail:#4fd69c;--s-bus:#ffb155;--s-city:#f78fc6;
+  background:radial-gradient(44% 60% at 50% 50%,rgba(76,195,255,.22),transparent 72%),linear-gradient(135deg,#0b2545 0%,#124a86 58%,#0f6f8c 100%);box-shadow:0 18px 44px rgba(11,37,69,.28)}
+.radarooh .hero .btn{background:rgba(255,255,255,.12);border-color:transparent;color:#fff}
+.radarooh .hero .btn[aria-pressed=true]{background:#fff;color:#0b2545}
+.radarooh .hl h2{font-size:clamp(26px,2.5vw,35px);line-height:1.12;font-weight:800}
+.radarooh .hl h2 b{background:linear-gradient(135deg,#8fd0ff,#9be7f0);-webkit-background-clip:text;background-clip:text;color:transparent}
+.radarooh .hl h2 b.r{background:linear-gradient(135deg,#ffc36b,#ff8a6b);-webkit-background-clip:text;background-clip:text}
+.radarooh .hl p{color:var(--muted);margin:10px 0 14px}
+.radarooh .story{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.radarooh .sbtn{display:flex;align-items:center;gap:10px;text-align:left;border:1px solid var(--line);background:rgba(255,255,255,.1);border-radius:16px;padding:10px 12px;transition:all .25s cubic-bezier(.2,.8,.2,1);position:relative;overflow:hidden}
+.radarooh .sbtn::before{content:"";position:absolute;inset:0;background:linear-gradient(135deg,var(--c),color-mix(in srgb,var(--c) 60%,#fff));opacity:0;transition:opacity .25s}
+.radarooh .sbtn>*{position:relative}
+.radarooh .sbtn b{font-size:25px;line-height:1;color:var(--c);min-width:36px;transition:color .2s;text-shadow:0 0 16px color-mix(in srgb,var(--c) 70%,transparent)}
+.radarooh .sbtn span{font-weight:700;font-size:13.5px;line-height:1.2}
+.radarooh .sbtn small{display:block;font-weight:500;font-size:11.5px;color:var(--muted);transition:color .2s}
+.radarooh .sbtn:hover{transform:translateY(-4px) scale(1.02);border-color:var(--c);box-shadow:0 14px 28px color-mix(in srgb,var(--c) 35%,transparent)}
+.radarooh .sbtn[aria-pressed=true]{color:#14104a;border-color:transparent;box-shadow:0 16px 34px color-mix(in srgb,var(--c) 55%,transparent);transform:translateY(-2px)}
+.radarooh .sbtn[aria-pressed=true]::before{opacity:1}
+.radarooh .sbtn[aria-pressed=true] b,.radarooh .sbtn[aria-pressed=true] small{color:#14104a;text-shadow:none}
+.radarooh .gwrap{position:relative;min-height:580px;touch-action:none}
+.radarooh .gwrap canvas{position:absolute;inset:0;width:100%;height:100%;cursor:grab}
+.radarooh .gwrap canvas:active{cursor:grabbing}
+.radarooh .gctl{position:absolute;left:50%;bottom:4px;transform:translateX(-50%);display:flex;gap:6px;background:rgba(8,26,54,.6);backdrop-filter:blur(10px);padding:5px;border-radius:12px;border:1px solid var(--line)}
+.radarooh .gctl .btn{border:0;padding:6px 12px}
+.radarooh .result{background:rgba(255,255,255,.1);backdrop-filter:blur(16px);border:1px solid var(--line);border-radius:22px;padding:16px;display:flex;flex-direction:column;min-height:420px;max-height:620px;box-shadow:inset 0 1px 0 rgba(255,255,255,.18)}
+.radarooh .result.in{animation:slidein .55s cubic-bezier(.2,.8,.2,1)}
+@keyframes slidein{from{opacity:0;transform:translateX(46px)}to{opacity:1;transform:none}}
+.radarooh .rh{display:flex;gap:12px;align-items:center;padding-bottom:12px;border-bottom:1px solid var(--line)}
+.radarooh .rh b{font-size:54px;line-height:.9;color:var(--c);text-shadow:0 0 26px color-mix(in srgb,var(--c) 70%,transparent)}
+.radarooh .rh h3{font-size:19px;line-height:1.15}
+.radarooh .rh small{color:var(--muted)}
+.radarooh .rlist{overflow:auto;display:flex;flex-direction:column;gap:8px;padding:12px 2px 2px;flex:1}
+.radarooh .rc{display:grid;grid-template-columns:46px minmax(0,1fr);gap:10px;align-items:center;text-align:left;border:1px solid var(--line);border-left:5px solid var(--c);background:rgba(8,26,54,.42);border-radius:12px;padding:9px 10px;transition:transform .15s,box-shadow .15s,background .15s}
+.radarooh .rc:hover{transform:translateX(-5px);background:rgba(255,255,255,.14);box-shadow:0 10px 22px rgba(4,16,36,.4)}
+.radarooh .rc .rd{font-size:22px;text-align:center;line-height:1}
+.radarooh .rc .rd small{display:block;font:600 10.5px/1.2 var(--body);color:var(--muted)}
+.radarooh .rc b{display:block;font-weight:700;font-size:13.5px;line-height:1.28}
+.radarooh .rc small{color:var(--muted);font-size:12.5px}
+.radarooh .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.radarooh .tile{position:relative;overflow:hidden;background:#fff;border:1px solid var(--line);border-top:4px solid var(--c);border-radius:14px;padding:14px 16px;text-align:left;transition:transform .2s,box-shadow .2s;box-shadow:0 8px 22px rgba(11,37,69,.07)}
+.radarooh .tile::after{content:"";position:absolute;right:-30px;top:-30px;width:110px;height:110px;border-radius:50%;background:var(--c);opacity:.1;filter:blur(14px);transition:opacity .2s,transform .3s}
+.radarooh .tile:hover{transform:translateY(-4px);box-shadow:0 16px 34px color-mix(in srgb,var(--c) 35%,transparent)}
+.radarooh .tile:hover::after{opacity:.2;transform:scale(1.3)}
+.radarooh .tile .num{font-size:44px;line-height:1;display:block;color:var(--c)}
+.radarooh .tile span{font-size:13.5px;color:var(--muted);position:relative}
+.radarooh .ins{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 14px}
+.radarooh #stage{min-height:300px;display:grid;align-items:center}
+.radarooh .funnel{display:grid;gap:10px;justify-items:center;padding:8px 0}
+.radarooh .fl{height:54px;border-radius:14px;width:0;min-width:0;transition:width 1.1s cubic-bezier(.2,.8,.2,1);display:flex;align-items:center;justify-content:center;gap:12px;color:#fff;font-weight:700;white-space:nowrap;overflow:hidden;box-shadow:0 8px 18px color-mix(in srgb,var(--c) 28%,transparent);background:linear-gradient(180deg,color-mix(in srgb,var(--c) 88%,#fff),var(--c))}
+.radarooh .fl b{font-size:26px}
+.radarooh .fnote{color:var(--muted);font-size:13px}
+.radarooh .donut{display:grid;grid-template-columns:minmax(220px,300px) minmax(0,1fr);gap:26px;align-items:center}
+.radarooh .donut svg{width:100%;height:auto;transform:rotate(-90deg)}
+.radarooh .donut circle{fill:none;stroke-width:26;transition:stroke-dasharray 1.1s cubic-bezier(.2,.8,.2,1)}
+.radarooh .dwrap{position:relative}
+.radarooh .dwrap div{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+.radarooh .dwrap b{font-size:46px;line-height:1}
+.radarooh .dwrap span{color:var(--muted);font-size:13px}
+.radarooh .cols{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:8px;align-items:end;height:260px;padding-top:26px}
+.radarooh .colm{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;gap:6px;font-size:12.5px;color:var(--muted)}
+.radarooh .colm i{display:block;width:100%;max-width:46px;border-radius:10px 10px 4px 4px;height:0;transition:height .9s cubic-bezier(.2,.8,.2,1);background:linear-gradient(180deg,color-mix(in srgb,var(--c) 85%,#fff),var(--c));position:relative}
+.radarooh .colm i b{position:absolute;top:-22px;left:0;right:0;text-align:center;color:var(--fg);font-size:14px}
+@media (max-width:1240px){.radarooh .hero{grid-template-columns:1fr 1fr}
+.radarooh .gwrap{grid-column:1/-1;order:-1;min-height:440px}}
+@media (max-width:720px){.radarooh .hero{grid-template-columns:1fr;padding:14px}
+.radarooh .donut{grid-template-columns:1fr}
+.radarooh .cols{gap:3px}}
+.radarooh #v-radar{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}
+.radarooh .radarbox{position:relative;aspect-ratio:1/1;max-height:640px;width:100%;margin:0 auto}
+.radarooh .radarbox canvas{width:100%;height:100%;display:block;cursor:crosshair}
+.radarooh .rkey{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--muted);margin-top:8px}
+.radarooh .rkey span{display:inline-flex;align-items:center;gap:6px}
+@media (max-width:1050px){.radarooh #v-radar{grid-template-columns:1fr}}
+.radarooh .tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+.radarooh .tools .cnt{margin-left:auto;color:var(--muted);font-size:13.5px}
+.radarooh .twrap{overflow:auto;max-height:calc(100vh - 230px);min-height:320px;border:1px solid var(--line);border-radius:10px}
+.radarooh table{border-collapse:collapse;width:100%;font-size:14px;min-width:900px}
+.radarooh th{position:sticky;top:0;background:#eef3f9;text-align:left;font-weight:600;color:var(--muted);padding:9px 10px;border-bottom:1px solid var(--line);white-space:nowrap;z-index:1;font-size:13px}
+.radarooh th button{all:unset;cursor:pointer}
+.radarooh th button:hover{color:var(--fg)}
+.radarooh th[aria-sort] button::after{content:" \25BE"}
+.radarooh th[aria-sort=ascending] button::after{content:" \25B4"}
+.radarooh td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+.radarooh tbody tr{cursor:pointer;transition:background .12s}
+.radarooh tbody tr:hover{background:var(--panel2)}
+.radarooh td .t1{font-weight:600;line-height:1.3;display:block;max-width:44ch}
+.radarooh td .t2{color:var(--muted);font-size:13px}
+.radarooh .ring{--p:50;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--c) calc(var(--p)*1%),var(--line) 0);position:relative;font:700 15px var(--disp);font-variant-numeric:tabular-nums}
+.radarooh .ring::before{content:"";position:absolute;inset:4px;border-radius:50%;background:var(--panel)}
+.radarooh .ring span{position:relative}
+.radarooh tr:hover .ring::before{background:var(--panel2)}
+.radarooh .star{border:0;background:none;padding:2px;font-size:19px;line-height:1;color:var(--low);transition:transform .2s}
+.radarooh .star[aria-pressed=true]{color:var(--accent-text);transform:scale(1.15)}
+.radarooh .board{display:grid;grid-template-columns:repeat(6,minmax(210px,1fr));gap:10px;overflow-x:auto;padding-bottom:6px}
+.radarooh .col{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:8px;min-height:340px;display:flex;flex-direction:column;gap:8px;transition:border-color .15s,background .15s}
+.radarooh .col.over{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,var(--panel2))}
+.radarooh .col h3{font-size:18px;display:flex;justify-content:space-between;align-items:baseline;padding:2px 4px}
+.radarooh .col h3 span{font-size:15px;color:var(--muted)}
+.radarooh .col .stack{display:flex;flex-direction:column;gap:8px;overflow:auto;max-height:62vh;flex:1}
+.radarooh .kc{box-shadow:0 2px 8px rgba(11,37,69,.07);background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--c);border-radius:9px;padding:8px 10px;cursor:grab;font-size:13.5px;animation:pop .3s cubic-bezier(.2,.8,.2,1)}
+.radarooh .kc.drag{opacity:.4}
+.radarooh .kc b{display:block;font-weight:600;line-height:1.25;margin-bottom:5px}
+.radarooh .kc div{display:flex;gap:6px;align-items:center;flex-wrap:wrap;color:var(--muted);font-size:12.5px}
+.radarooh .kc .ow{margin-left:auto;background:var(--fg);color:var(--bg);border-radius:50%;width:22px;height:22px;display:grid;place-items:center;font:600 11px var(--body)}
+@keyframes pop{from{transform:scale(.94);opacity:.5}to{transform:none;opacity:1}}
+.radarooh .cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;min-width:760px}
+.radarooh .cal .hd{font-weight:600;color:var(--muted);font-size:13px;padding:0 4px}
+.radarooh .day{background:var(--panel2);border:1px solid var(--line);border-radius:9px;min-height:104px;padding:6px;display:flex;flex-direction:column;gap:4px}
+.radarooh .day.past{opacity:.45}
+.radarooh .day.today{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.radarooh .day .dn{font:600 16px var(--disp);display:flex;justify-content:space-between;color:var(--muted)}
+.radarooh .day.today .dn{color:var(--accent-text)}
+.radarooh .ev{border:0;text-align:left;border-radius:5px;padding:2px 6px;font-size:12px;line-height:1.3;background:color-mix(in srgb,var(--c) 18%,transparent);border-left:3px solid var(--c);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;width:100%}
+.radarooh .ev:hover{background:color-mix(in srgb,var(--c) 32%,transparent)}
+.radarooh .calwrap{overflow-x:auto}
+.radarooh #v-awards{grid-template-columns:minmax(0,1fr) minmax(0,1.4fr)}
+.radarooh .aw{border-top:1px solid var(--line);padding:10px 0;display:grid;gap:3px}
+.radarooh .aw b{font-weight:600}
+.radarooh .aw small{color:var(--muted)}
+@media (max-width:1000px){.radarooh #v-awards{grid-template-columns:1fr}}
+.radarooh .flowwrap{overflow-x:auto}
+.radarooh .flow{min-width:820px;width:100%;height:auto;display:block}
+.radarooh .flow .wire{fill:none;stroke:#cfdcf5;stroke-width:2.5;stroke-linecap:round}
+.radarooh .flow .live{fill:none;stroke:url(#fg);stroke-width:3.5;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 1.2s cubic-bezier(.2,.8,.2,1)}
+.radarooh .flow.run .live{stroke-dashoffset:0}
+.radarooh .flow .node rect{fill:#fff;stroke:var(--line);stroke-width:1.5;transition:stroke .4s,filter .4s}
+.radarooh .flow.run .node rect{stroke:var(--c)}
+.radarooh .flow text{font-family:var(--body);fill:var(--fg)}
+.radarooh .flow .nt{font-weight:700;font-size:14px}
+.radarooh .flow .ns{font-size:12px;fill:var(--muted)}
+.radarooh .flow .pk{opacity:0}
+.radarooh .flow.run .pk{opacity:1;transition:opacity .4s 1s}
+.radarooh .flow .ring{transform-origin:500px 190px;animation:spin 9s linear infinite}
+.radarooh .cov{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.radarooh .cov div{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--panel2);border-top:4px solid var(--c)}
+.radarooh .cov h4{font:700 15px var(--body);margin-bottom:4px}
+.radarooh .cov p{margin:0;font-size:13.5px;color:var(--muted)}
+.radarooh .note{border-left:4px solid var(--warn);background:color-mix(in srgb,var(--warn) 9%,transparent);padding:10px 12px;border-radius:0 12px 12px 0;font-size:14px;margin:0 0 12px}
+.radarooh #v-sources{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+@media (max-width:1000px){.radarooh #v-sources{grid-template-columns:1fr}}
+.radarooh .scrim{position:fixed;inset:0;background:rgba(11,37,69,.45);backdrop-filter:blur(3px);opacity:0;pointer-events:none;transition:opacity .25s;z-index:20}
+.radarooh .scrim.on{opacity:1;pointer-events:auto}
+.radarooh .drawer{position:fixed;top:0;right:0;bottom:0;width:min(560px,100%);background:var(--panel);border-left:1px solid var(--line);box-shadow:var(--shadow);z-index:21;transform:translateX(102%);transition:transform .35s cubic-bezier(.2,.8,.2,1);display:flex;flex-direction:column}
+.radarooh .drawer.on{transform:none}
+.radarooh .dhead{padding:16px 18px 12px;border-bottom:1px solid var(--line);display:grid;gap:8px}
+.radarooh .dhead h2{font-size:25px;line-height:1.12}
+.radarooh .dhead .x{position:absolute;top:10px;right:10px;border:0;background:var(--panel2);width:34px;height:34px;border-radius:50%;font-size:18px}
+.radarooh .dbody{overflow:auto;padding:14px 18px 20px;display:grid;gap:16px}
+.radarooh .count{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center;background:var(--panel2);border-radius:12px;padding:12px 14px;border-left:5px solid var(--c)}
+.radarooh .count .num{font-size:54px;font-weight:700;line-height:.9;color:var(--c)}
+.radarooh .count small{color:var(--muted);display:block}
+.radarooh .facts{display:grid;grid-template-columns:104px minmax(0,1fr);gap:6px 12px;margin:0;font-size:14px}
+.radarooh .facts dt{color:var(--muted)}
+.radarooh .facts dd{margin:0}
+.radarooh .dbody h3{font-size:18px;margin-bottom:6px}
+.radarooh .dbody p{margin:0}
+.radarooh .sb{display:flex;height:22px;border-radius:6px;overflow:hidden;background:var(--panel2)}
+.radarooh .sb i{display:block;height:100%;width:0;transition:width .8s cubic-bezier(.2,.8,.2,1)}
+.radarooh .sbk{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--muted);margin-top:6px}
+.radarooh .chk{display:grid;gap:6px}
+.radarooh .chk label{display:flex;gap:9px;align-items:flex-start;padding:7px 9px;border:1px solid var(--line);border-radius:8px;cursor:pointer;transition:background .15s,border-color .15s}
+.radarooh .chk label:has(input:checked){background:color-mix(in srgb,var(--ok) 12%,transparent);border-color:var(--ok)}
+.radarooh .chk input{margin-top:3px;accent-color:var(--ok);width:16px;height:16px}
+.radarooh .prog{height:6px;border-radius:3px;background:var(--panel2);overflow:hidden;margin:6px 0 8px}
+.radarooh .prog i{display:block;height:100%;background:var(--ok);width:0;transition:width .4s}
+.radarooh .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.radarooh .fld{display:grid;gap:4px;font-size:13px;color:var(--muted);flex:1 1 160px}
+.radarooh .fld input,.radarooh .fld select,.radarooh .fld textarea{border:1px solid var(--line);background:var(--panel2);border-radius:8px;padding:7px 9px;color:var(--fg);font-size:14.5px;width:100%}
+.radarooh .toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,80px);background:#0b2545;color:#fff;box-shadow:0 12px 30px rgba(11,37,69,.35);padding:9px 16px;border-radius:10px;font-weight:500;z-index:30;transition:transform .3s cubic-bezier(.2,.8,.2,1);pointer-events:none;opacity:0}
+.radarooh .toast.on{transform:translate(-50%,0);opacity:1}
 
-  /* Aqua splash: --tr-a (aqua), --tr-c (coral, its complement) and --tr-d (deep teal) are set from the look's chart colors by the script below. */
-  .tr-head { padding: var(--cds-pad-lg); border-radius: var(--cds-radius); border: 1px solid color-mix(in srgb, var(--tr-a, #1aa6a6) 40%, var(--color-border-line));
-    background: radial-gradient(120% 140% at 0% 0%, color-mix(in srgb, var(--tr-a, #1aa6a6) 30%, var(--color-panel)) 0%, transparent 60%),
-                radial-gradient(90% 120% at 100% 100%, color-mix(in srgb, var(--tr-c, #f26b4f) 18%, var(--color-panel)) 0%, transparent 65%), var(--color-panel); }
-  .tr-head h1 { display: flex; align-items: center; gap: .5rem; }
-  .tr-head h1::before { content: ''; width: .55em; height: .55em; border-radius: 50%; flex: none; background: var(--tr-a, #1aa6a6); box-shadow: 0 0 0 .18em color-mix(in srgb, var(--tr-a, #1aa6a6) 30%, transparent); }
-  .tr-tile { border-top: 4px solid var(--tr-a, #1aa6a6); background: linear-gradient(180deg, color-mix(in srgb, var(--tr-a, #1aa6a6) 9%, var(--color-panel)), var(--color-panel) 70%); }
-  .tr-tile:nth-child(2), .tr-tile:nth-child(3) { border-top-color: var(--tr-c, #f26b4f); background: linear-gradient(180deg, color-mix(in srgb, var(--tr-c, #f26b4f) 9%, var(--color-panel)), var(--color-panel) 70%); }
-  .tr-card { border-top: 3px solid color-mix(in srgb, var(--tr-a, #1aa6a6) 70%, var(--color-border-line)); }
-  .tr-card h2 { display: flex; align-items: center; gap: .45rem; }
-  .tr-card h2::before { content: ''; width: .3rem; height: 1em; border-radius: 2px; flex: none; background: var(--tr-a, #1aa6a6); }
-  .tr-table th { background: color-mix(in srgb, var(--tr-a, #1aa6a6) 12%, var(--color-panel)); }
-  .tr-table tbody tr:hover td { background: color-mix(in srgb, var(--tr-a, #1aa6a6) 7%, transparent); }
-  .tr-btn[aria-pressed=true], .tr-g-doc { background-color: var(--tr-d, #0e5f6e); border-color: var(--tr-d, #0e5f6e); color: #ffffff; }
-  .tr-btn:hover { border-color: var(--tr-a, #1aa6a6); }
-  .tr-g-panel { border-color: color-mix(in srgb, var(--tr-a, #1aa6a6) 35%, var(--color-border-line)); }
-  .tr-g-stage { border-radius: var(--cds-radius); background: radial-gradient(closest-side, color-mix(in srgb, #1f6fae 14%, transparent), transparent); }
 
-  /* Times OOH logo, top right of the header, on a white chip so it reads in dark mode too */
-  .tr-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: var(--cds-gap-lg); align-items: start; }
-  .tr-head > :not(.tr-logo) { grid-column: 1; }
-  .tr-logo { grid-column: 2; grid-row: 1 / span 2; justify-self: end; height: 52px; width: auto; padding: 8px 12px; background: #ffffff; border-radius: var(--cds-radius); box-shadow: 0 0 0 1px var(--color-border-line); }
-  @media (max-width: 640px) { .tr-head { grid-template-columns: minmax(0, 1fr); } .tr-logo { grid-column: 1; grid-row: auto; justify-self: start; height: 34px; padding: 6px 8px; margin-bottom: var(--cds-gap-sm); } }
 
-  /* Spin button: a globe with turning arrows */
-  .tr-spin { display: inline-flex; align-items: center; justify-content: center; padding: var(--cds-pad-xs); line-height: 0; }
-  .tr-spin svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
-  @media (prefers-reduced-motion: no-preference) {
-    .tr-spin[aria-pressed=true] .tr-spin-arrow { transform-box: view-box; transform-origin: 12px 12px; animation: tr-spin-turn 1.6s linear infinite; }
-    @keyframes tr-spin-turn { to { transform: rotate(360deg); } }
-  }
+#dash-root{--dash-gutter:0}
+.radarooh{position:relative;min-height:100vh}
+.radarooh .app{min-height:100vh}
+/* the drawer, its scrim and the toast are placed by script over the part of the page in view */
+.radarooh .scrim,.radarooh .drawer{position:absolute;top:0;bottom:auto;height:100vh}
+.radarooh .toast{position:absolute;bottom:auto;top:0;transform:translate(-50%,24px)}
+.radarooh .toast.on{transform:translate(-50%,0)}
+/* Times OOH logo, right of the header, on a white chip */
+.radarooh .scope .logo{flex:none;height:42px;width:auto;background:#fff;border-radius:10px;padding:5px 10px;box-shadow:0 2px 10px rgba(0,0,0,.18)}
+@media (max-width:820px){.radarooh .scope>*{order:2}.radarooh .scope h1{order:0}.radarooh .scope .logo{order:1;margin-left:auto;height:32px;padding:4px 8px}}
+/* spin button: a globe with turning arrows */
+.radarooh .gctl .spin{padding:4px 8px;line-height:0}
+.radarooh .gctl .spin svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.radarooh .gctl .spin[aria-pressed=true] .arr{transform-box:view-box;transform-origin:12px 12px;animation:spin 1.6s linear infinite}
 
-  /* Phones and narrow panes */
-  .tr-table td:empty { display: none; }
-  @media (pointer: coarse) { .tr-btn, .tr-controls .dash-select, .tr-controls input { min-height: 40px; } .tr-spin { min-width: 40px; } }
-  @media (max-width: 640px) {
-    .tr-page { gap: var(--cds-gap-md); }
-    .tr-head, .tr-card { padding: var(--cds-pad-md); }
-    .tr-take { font-size: var(--cds-font-size-caption); line-height: 1.5; }
-    .tr-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--cds-gap-sm); }
-    .tr-tile { padding: var(--cds-pad-md); }
-    .tr-tile:last-child { grid-column: 1 / -1; }
-    .tr-globe-head { flex-direction: column; align-items: stretch; gap: var(--cds-gap-sm); }
-    .tr-globe-head .tr-note { margin-bottom: 0; }
-    .tr-globe-ctl { width: 100%; }
-    .tr-globe-ctl .dash-select { flex: 1 1 calc(50% - var(--cds-gap-sm)); min-width: 0; }
-    .tr-globe-ctl .tr-btn:not(.tr-spin) { flex: 1 1 0; }
-    .tr-globe-wrap, .tr-g-stage { min-height: 0; }
-    .tr-g-panel { max-height: 70vh; padding: var(--cds-pad-sm); }
-    .tr-g-item dl { grid-template-columns: 5.5rem 1fr; }
-    .tr-g-legend { gap: var(--cds-gap-xs) var(--cds-gap-md); }
-    .tr-controls input { flex: 1 1 100%; min-width: 0; }
-    .tr-controls .dash-select { flex: 1 1 calc(50% - var(--cds-gap-sm)); min-width: 0; }
-    .tr-head h1 { font-size: 22px; }
-    .tr-scroll { max-height: 70vh; }
-    /* each table row becomes a small card */
-    .tr-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-    .tr-table, .tr-table tbody { display: block; }
-    .tr-table tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px var(--cds-gap-sm); padding: var(--cds-pad-sm) 0; border-bottom: 1px solid var(--color-border-line); }
-    .tr-table td { display: block; border: 0; padding: 0; text-align: left; min-width: 0; }
-    .tr-table td.tr-num-c { text-align: left; }
-    .tr-table td::before { display: block; font-size: 11px; font-weight: 400; color: var(--color-fg-muted); text-transform: uppercase; letter-spacing: .04em; }
-    .tr-table tbody tr:hover td { background: none; }
-    #act-now td:nth-child(1), .tr-main td:nth-child(3), #awards td:nth-child(3) { grid-column: 1 / -1; order: -1; font-size: var(--cds-font-size-body); line-height: 1.35; }
-    #act-now td:nth-child(1)::before, .tr-main td:nth-child(3)::before, #awards td:nth-child(3)::before { display: none; }
-    #act-now td:nth-child(2)::before { content: 'Deadline'; } #act-now td:nth-child(3)::before { content: 'Days left'; } #act-now td:nth-child(4)::before { content: 'Priority'; }
-    .tr-main td:nth-child(1)::before { content: 'Score'; } .tr-main td:nth-child(2)::before { content: 'Priority'; } .tr-main td:nth-child(4)::before { content: 'Segment'; }
-    .tr-main td:nth-child(6)::before { content: 'Status'; } .tr-main td:nth-child(7)::before { content: 'Deadline'; } .tr-main td:nth-child(8)::before { content: 'Days left'; }
-    #awards td:nth-child(1)::before { content: 'Reported'; } #awards td:nth-child(2)::before { content: 'Winner'; } #awards td:nth-child(5)::before { content: 'Deal'; }
-    #awards td:nth-child(5) { grid-column: 1 / -1; }
-    .tr-table td.tr-wide { display: none; }
-    #act-now td.tr-wide, .tr-main td:nth-child(5) { display: block; }
-    #act-now td:nth-child(5) { grid-column: 1 / -1; }
-    #act-now td:nth-child(5)::before { content: 'Next step'; } .tr-main td:nth-child(5)::before { content: 'City'; }
-    .tr-foot dl { grid-template-columns: 1fr; }
-    .tr-foot dd { margin-bottom: var(--cds-gap-sm); }
-  }
 </style>
-
-<div class="tr-page">
-  <header class="tr-head" id="top">
-    <img class="tr-logo" src="/_blob/6db8fc5e41bb85a222da93e41849203f" alt="Times OOH, a Times Group company" width="640" height="153">
-    <h1>Ad-rights tender radar</h1>
-    <p class="tr-take"><b data-draw="kpi" data-source="kpis" data-field="open">—</b> airport, metro, rail, bus and city-media ad-rights tenders are open now, and <b data-draw="kpi" data-source="kpis" data-field="closing">—</b> of them close within 7 days. <b data-draw="kpi" data-source="kpis" data-field="verify">—</b> more need their deadline checked today. Last refreshed <b data-draw="kpi" data-source="kpis" data-field="as_of">—</b>.</p>
-  </header>
-
-  <section class="tr-tiles" id="headline">
-    <div class="tr-tile"><p>Open now</p><span class="tr-num" data-draw="kpi" data-source="kpis" data-field="open">—</span></div>
-    <div class="tr-tile"><p>Closing within 7 days</p><span class="tr-num" data-draw="kpi" data-source="kpis" data-field="closing">—</span></div>
-    <div class="tr-tile"><p>High-priority, still live</p><span class="tr-num" data-draw="kpi" data-source="kpis" data-field="high_live">—</span></div>
-    <div class="tr-tile"><p>Deadline to verify</p><span class="tr-num" data-draw="kpi" data-source="kpis" data-field="verify">—</span></div>
-    <div class="tr-tile"><p>Pipeline and RFIs</p><span class="tr-num" data-draw="kpi" data-source="kpis" data-field="pipeline">—</span></div>
-  </section>
-
-
-  <section class="tr-card" id="globe">
-    <div class="tr-globe-head">
-      <div>
-        <h2>Global tender map</h2>
-        <p class="tr-note">Every tender is pinned where the media sits. Drag to turn the globe, scroll or pinch to zoom, and tap a pin for the full details and a link to the tender. Pins close together merge into one; tap it to zoom in. The globe button sets it rotating.</p>
-      </div>
-      <div class="tr-controls tr-globe-ctl">
-        <select class="dash-select tr-gfilter tr-gst" aria-label="Tenders on the map">
-          <option value="live">Live tenders</option><option value="closing">Closing within 7 days</option><option value="high">High priority, live</option><option value="all">All tenders</option>
-        </select>
-        <select class="dash-select tr-gfilter tr-gseg" aria-label="Segment on the map">
-          <option value="">All segments</option><option>Airport</option><option>Metro</option><option>City media</option><option>Railway</option><option>Bus &amp; transit</option>
-        </select>
-        <button type="button" class="tr-btn" data-globe-cmd="india">India</button>
-        <button type="button" class="tr-btn" data-globe-cmd="world">World</button>
-        <button type="button" class="tr-btn tr-spin" data-globe-cmd="spin" aria-pressed="false" aria-label="Spin the globe" title="Spin the globe"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6"/><path d="M6 12h12M12 6c1.7 1.7 2.5 3.7 2.5 6s-.8 4.3-2.5 6M12 6c-1.7 1.7-2.5 3.7-2.5 6s.8 4.3 2.5 6"/><g class="tr-spin-arrow"><path d="M20.6 9.4A9 9 0 0 0 6.6 4.8"/><path d="M21 5.6l-.4 3.8-3.7-.7"/><path d="M3.4 14.6a9 9 0 0 0 14 4.6"/><path d="M3 18.4l.4-3.8 3.7.7"/></g></svg></button>
-      </div>
-    </div>
-    <div class="tr-globe-wrap" data-draw="globe" data-source="tenders world"></div>
-    <div class="tr-g-legend">
-      <span><span class="tr-g-dot" style="background: var(--color-bad)"></span>High priority</span>
-      <span><span class="tr-g-dot" style="background: #f5b83d"></span>Medium</span>
-      <span><span class="tr-g-dot" style="background: #eef3f6; box-shadow: inset 0 0 0 1px #8aa0ad"></span>Low</span>
-      <span><span class="tr-g-ringkey"></span>Pulsing ring: closes within 7 days</span>
-      <span>Bigger pin: more tenders in that place</span>
-    </div>
-  </section>
-
-  <div class="tr-grid">
-    <section class="tr-card" id="act-now">
-      <h2>Act this week</h2>
-      <p class="tr-note">Closing within 14 days, or a deadline that needs checking. Soonest first.</p>
-      <div class="tr-scroll">
-        <table class="tr-table" data-source="actnow" data-row-key="id">
-          <thead><tr>
-            <th data-field="tender">Tender</th>
-            <th data-field="deadline_label">Deadline</th>
-            <th data-field="days_left" class="tr-num-c">Days left</th>
-            <th data-field="priority">Priority</th>
-            <th data-field="next_step" class="tr-wide">Next step</th>
-          </tr></thead>
-          <tbody data-draw="act"></tbody>
-        </table>
-      </div>
-    </section>
-
-    <section class="tr-card" id="by-segment">
-      <h2>Live opportunities by segment</h2>
-      <p class="tr-note">Open, closing or awaiting a date check. The dark part is high priority for Times OOH.</p>
-      <div class="tr-chart" data-draw="segchart" data-source="bysegment"></div>
-      <div class="tr-legend"><span><span class="tr-sw" style="background: var(--tr-c, #f26b4f)"></span>High priority</span><span><span class="tr-sw" style="background: var(--tr-a, #1aa6a6)"></span>Other live</span></div>
-    </section>
+<div class="radarooh" data-source="tenders awards world">
+<div class="app">
+<nav class="rail" aria-label="Screens">
+  <div class="brand"><i></i></div>
+  <a href="#globe" data-v="globe"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"/></svg>Globe</a>
+  <a href="#radar" data-v="radar"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><path d="M12 12l6-6"/></svg>Radar<b id="nb-radar" data-draw="nbradar" hidden></b></a>
+  <a href="#feed" data-v="feed"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>All tenders</a>
+  <a href="#pipeline" data-v="pipeline"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="5" height="16" rx="1.5"/><rect x="9.5" y="4" width="5" height="11" rx="1.5"/><rect x="16" y="4" width="5" height="7" rx="1.5"/></svg>Pipeline</a>
+  <a href="#deadlines" data-v="deadlines"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Deadlines</a>
+  <a href="#awards" data-v="awards"><svg viewBox="0 0 24 24"><circle cx="12" cy="9" r="5"/><path d="M9 13.5L7.5 21l4.5-2.5 4.5 2.5L15 13.5"/></svg>Awards</a>
+  <a href="#sources" data-v="sources"><svg viewBox="0 0 24 24"><circle cx="5" cy="6" r="2"/><circle cx="5" cy="18" r="2"/><circle cx="19" cy="12" r="2"/><path d="M7 6c6 0 4 6 10 6M7 18c6 0 4-6 10-6"/></svg>How it works</a>
+</nav>
+<div class="main">
+<header class="scope">
+  <h1>RADAR<small>Ad-rights tenders, Times OOH</small></h1>
+  <label class="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="q" type="search" placeholder="Search tender, authority, city, reference" aria-label="Search all tenders"></label>
+  <div class="seg" id="region" role="group" aria-label="Market">
+    <button data-r="all" aria-pressed="true">All markets</button><button data-r="India" aria-pressed="false">India</button><button data-r="International" aria-pressed="false">International</button>
   </div>
+  <div class="chips" id="segchips" data-draw="segchips" role="group" aria-label="Segments"></div>
+  <div class="snap" id="snap" data-draw="snap"></div>
+  <img class="logo" src="/_blob/6db8fc5e41bb85a222da93e41849203f" alt="Times OOH, a Times Group company" width="640" height="153">
+</header>
 
-  <section class="tr-card" id="all-tenders">
+
+<section class="view" id="v-globe">
+  <div class="hero">
+    <div class="hl">
+      <h2 id="brief" data-draw="brief"></h2>
+      <p>Press a button. The globe turns to those tenders and the list opens beside it.</p>
+      <div class="story" id="story" data-draw="story"></div>
+    </div>
+    <div class="gwrap"><canvas id="globe" aria-label="Globe with tender locations"></canvas><div class="tip" id="gtip" data-draw="gtip"></div>
+      <div class="gctl"><button class="btn" data-g="india">India</button><button class="btn" data-g="world">World</button><button class="btn spin" id="m-spin" aria-pressed="true" aria-label="Spin the globe" title="Spin the globe"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6"/><path d="M6 12h12M12 6c1.7 1.7 2.5 3.7 2.5 6s-.8 4.3-2.5 6M12 6c-1.7 1.7-2.5 3.7-2.5 6s.8 4.3 2.5 6"/><g class="arr"><path d="M20.6 9.4A9 9 0 0 0 6.6 4.8"/><path d="M21 5.6l-.4 3.8-3.7-.7"/><path d="M3.4 14.6a9 9 0 0 0 14 4.6"/><path d="M3 18.4l.4-3.8 3.7.7"/></g></svg></button></div>
+    </div>
+    <aside class="result" id="result" data-draw="result" aria-live="polite"></aside>
+  </div>
+  <div class="tiles" id="tiles" data-draw="tiles"></div>
+  <div class="card">
+    <h2>See the shape of the market</h2>
+    <p class="sub">Four quick pictures of the same data. Press one.</p>
+    <div class="ins" id="ins"><button class="btn" data-i="funnel">From tracked to must-bid</button><button class="btn" data-i="donut">Live by segment</button><button class="btn" data-i="cols">Next 14 days</button><button class="btn" data-i="markets">By country</button></div>
+    <div id="stage" data-draw="stage"></div>
+  </div>
+</section>
+
+
+<section class="view" id="v-radar">
+  <div class="card">
+    <div class="rhead"><div><h2>Deadline radar</h2>
+    <p class="sub">Each slice is a segment. The closer a blip sits to the center, the sooner it closes. Hover to read it, click to open it.</p></div>
+    <button class="btn pri" id="scan"><span>Start scan</span><span hidden>Scan again</span></button></div>
+    <div class="radarbox"><canvas id="radar" aria-label="Radar of live tenders by segment and days to deadline"></canvas><div class="tip" id="rtip" data-draw="rtip"></div></div>
+    <div class="rkey"><span><i class="dot" style="--c:var(--crit)"></i>High priority</span><span><i class="dot" style="--c:var(--med)"></i>Medium</span><span><i class="dot" style="--c:var(--low)"></i>Low</span><span>Bigger blip, higher score</span><span>Outer dashed ring: no confirmed date</span></div>
+  </div>
+  <div class="card">
+    <h2>Act now</h2>
+    <p class="sub">Closing within 14 days or a date that needs checking on the portal. Soonest first.</p>
+    <div class="act" id="act" data-draw="act"></div>
+  </div>
+</section>
+
+
+<section class="view" id="v-feed">
+  <div class="card">
     <h2>All tenders</h2>
-    <p class="tr-note">Click a tender to open its source. Click a column heading to sort. Score is 0 to 100; how it is worked out is at the foot of the page.</p>
-    <div class="tr-controls">
-      <input type="search" class="tr-filter tr-q" placeholder="Search tender, authority, city…" aria-label="Search">
-      <select class="dash-select tr-filter tr-seg" aria-label="Segment">
-        <option value="">All segments</option><option>Airport</option><option>Metro</option><option>City media</option><option>Railway</option><option>Bus &amp; transit</option>
-      </select>
-      <select class="dash-select tr-filter tr-reg" aria-label="Region">
-        <option value="">India and international</option><option>India</option><option>International</option>
-      </select>
-      <select class="dash-select tr-filter tr-st" aria-label="Status">
-        <option value="live">Live (open, closing, verify)</option><option value="">All statuses</option><option>Closing soon</option><option>Open</option><option>Verify date</option><option>Pipeline</option><option value="closed">Closed or under evaluation</option>
-      </select>
-      <select class="dash-select tr-filter tr-pr" aria-label="Priority">
-        <option value="">All priorities</option><option>High</option><option>Medium</option><option>Low</option>
-      </select>
+    <p class="sub">One list, whatever portal it came from. Click a row for the full brief, go/no-go checklist and source link.</p>
+    <div class="tools">
+      <select class="btn" id="f-status" aria-label="Status"><option value="live">Live (open, closing, verify)</option><option value="">All statuses</option><option>Closing soon</option><option>Open</option><option>Verify date</option><option>Pipeline</option><option value="Closed - watch award">Closed, watch award</option></select>
+      <select class="btn" id="f-pri" aria-label="Priority"><option value="">All priorities</option><option>High</option><option>Medium</option><option>Low</option></select>
+      <button class="btn" id="f-watch" aria-pressed="false">&#9733; Watched only</button>
+      <button class="btn" id="f-corr" aria-pressed="false">Corrigendum or extension noted</button>
+      <span class="cnt" id="f-count" data-draw="fcount"></span>
     </div>
-    <div class="tr-scroll">
-      <table class="tr-table tr-main" data-source="tenders" data-row-key="id">
-        <thead><tr>
-          <th data-field="score" class="tr-num-c" aria-sort="descending"><button data-sort="score">Score</button></th>
-          <th data-field="priority"><button data-sort="priority">Priority</button></th>
-          <th data-field="tender"><button data-sort="tender">Tender</button></th>
-          <th data-field="segment"><button data-sort="segment">Segment</button></th>
-          <th data-field="city" class="tr-wide"><button data-sort="city">City</button></th>
-          <th data-field="status"><button data-sort="status">Status</button></th>
-          <th data-field="deadline_label"><button data-sort="deadline">Deadline</button></th>
-          <th data-field="days_left" class="tr-num-c"><button data-sort="days_left">Days left</button></th>
-          <th data-field="value" class="tr-wide"><button data-sort="value">Value</button></th>
-          <th data-field="why" class="tr-wide"><button data-sort="why">Why it matters</button></th>
-          <th data-field="source" class="tr-wide"><button data-sort="source">Source</button></th>
-        </tr></thead>
-        <tbody data-draw="tbl"></tbody>
-      </table>
-    </div>
-  </section>
+    <div class="twrap"><table><thead><tr>
+      <th aria-sort="descending"><button data-s="score">Score</button></th><th><button data-s="tender">Tender</button></th><th><button data-s="segment">Segment</button></th><th><button data-s="city">Place</button></th><th><button data-s="st">Status</button></th><th><button data-s="days">Deadline</button></th><th>Value</th><th>Stage</th><th></th>
+    </tr></thead><tbody id="tbody" data-draw="tbody"></tbody></table></div>
+  </div>
+</section>
 
-  <section class="tr-card" id="awards">
-    <h2>Recent awards</h2>
-    <p class="tr-note">Who won what recently, for competitive intelligence and renewal timing.</p>
-    <div class="tr-scroll">
-      <table class="tr-table" data-source="awards" data-row-key="id">
-        <thead><tr>
-          <th data-field="reported">Reported</th>
-          <th data-field="winner">Winner</th>
-          <th data-field="asset">Asset</th>
-          <th data-field="segment" class="tr-wide">Segment</th>
-          <th data-field="deal">Deal</th>
-          <th data-field="source" class="tr-wide">Source</th>
-        </tr></thead>
-        <tbody data-draw="awd"></tbody>
-      </table>
-    </div>
-  </section>
 
-  <details class="tr-card tr-foot" id="method">
-    <summary>How the radar works: sources, scoring and refresh</summary>
-    <dl>
-      <dt>Refresh</dt><dd>A scheduled task searches every morning (India time), adds new tenders, updates deadlines and corrigenda, and moves expired ones to "Closed – watch award". New high-priority finds are pushed to your phone.</dd>
-      <dt>Indian portals</dt><dd>CPPP and etenders.gov.in (AAI, DMRC, UPMRC, CMRL and other central bodies), Mahatenders, Gujarat nProcure, Karnataka KPPP, UP e-tender, IREPS e-auctions (railways), GeM, plus airport-operator and metro sites (Adani Airports, DIAL, GMR, BIAL, CIAL, MMRCL, MMMOCL, Maha Metro, BMRCL, GMRC, MPMRCL, NCRTC).</dd>
-      <dt>Aggregators and trade media</dt><dd>TenderDetail, Tender247, Tendershark, Public Services Map, Infralens; Media4Growth tenders, exchange4media, afaqs, Storyboard18.</dd>
-      <dt>International</dt><dd>Moodie Davitt Report tender alerts, UK Find a Tender, EU TED, Mercell, US bid boards, Australian state tender sites.</dd>
-      <dt>Score (0–100)</dt><dd>Segment: airport 30, metro 26, city large-format 18, railway 10, bus 10. Market: India tier 1 (Mumbai/MMR, Delhi NCR, Bengaluru, Chennai, Hyderabad, Kolkata, Pune, Ahmedabad) 25, tier 2 14, tier 3 6, international hub 6, other international 3. Scale: large 25, medium 15, small 5. Actionability: open with 3+ days left 20, date to verify or under 3 days 12, pipeline 10, closed 0. High is 70+, medium 50–69.</dd>
-      <dt>Status</dt><dd>"Verify date" means the tender is live but its closing date was not published or may have been extended, so check the portal before relying on it. "Pipeline" means an authority has announced a plan or RFI but no tender yet.</dd>
-      <dt>Left out</dt><dd>Media-buying empanelments, print or creative agency hiring, and removal of illegal hoardings. These are not ad-rights opportunities.</dd>
-    </dl>
-  </details>
+<section class="view" id="v-pipeline">
+  <div class="card">
+    <h2>Bid pipeline</h2>
+    <p class="sub">Drag a tender across as the team works it. Every live tender starts in Triage. Stages, owners and notes are saved in this browser for now, so they are yours alone until the team store is switched on.</p>
+    <div class="board" id="board" data-draw="board"></div>
+  </div>
+</section>
+
+
+<section class="view" id="v-deadlines">
+  <div class="card">
+    <h2>Deadline calendar</h2>
+    <p class="sub">Six weeks of bid due dates in the current scope. Dates come from portal listings and trade press, so confirm the cut-off time on the official portal before bidding.</p>
+    <div class="calwrap"><div class="cal" id="cal" data-draw="cal"></div></div>
+  </div>
+  <div class="card"><h2>No confirmed date</h2><p class="sub">Live or announced, but the closing date is unpublished or may have moved. Check these first thing.</p><div class="act" id="nodate" data-draw="nodate" style="max-height:none"></div></div>
+</section>
+
+
+<section class="view" id="v-awards">
+  <div class="card"><h2>Who is winning</h2><p class="sub">Reported awards since June 2026, by winner.</p><div class="bars" id="winbars" data-draw="winbars"></div></div>
+  <div class="card"><h2>Recent awards</h2><p class="sub">What was won, on what terms. Useful for pricing and for renewal timing.</p><div id="awlist" data-draw="awlist"></div></div>
+  <div class="card" style="grid-column:1/-1"><h2>Award watch</h2><p class="sub">Bids are in on these and no winner is reported yet. Highest score first.</p><div class="act" id="awwatch" data-draw="awwatch" style="max-height:420px"></div></div>
+</section>
+
+
+<section class="view" id="v-sources">
+  <div class="card" style="grid-column:1/-1">
+    <div class="rhead"><div><h2>How a tender reaches this screen</h2>
+    <p class="sub">Ad-rights tenders do not publish in one place. Central bodies, railways, states, metro corporations, airport operators and overseas authorities each run their own portal. RADAR does the daily rounds and turns them into one list.</p></div>
+    <button class="btn pri" id="runflow"><span>Run the flow</span><span hidden>Run it again</span></button></div>
+    <div class="flowwrap"><svg class="flow" id="flow" viewBox="0 0 1000 380" role="img" aria-label="Five kinds of source feed the RADAR engine, which sends tenders to Act now, the pipeline and award watch">
+      <defs><linearGradient id="fg" x1="0" x2="1"><stop offset="0" stop-color="#0b63ce"/><stop offset="1" stop-color="#0e8fa3"/></linearGradient>
+        <radialGradient id="hub"><stop offset="0" stop-color="#17508f"/><stop offset="1" stop-color="#0b2545"/></radialGradient></defs>
+      <g id="wires" data-draw="wires"></g><g id="nodes" data-draw="nodes"></g>
+      <circle class="ring" cx="500" cy="190" r="80" fill="none" stroke="#0b63ce" stroke-width="2" stroke-dasharray="6 10" opacity=".5"/>
+      <circle cx="500" cy="190" r="66" fill="url(#hub)"/>
+      <text x="500" y="182" text-anchor="middle" style="fill:#fff;font-weight:800;font-size:22px">RADAR</text>
+      <text x="500" y="202" text-anchor="middle" style="fill:#fff;font-size:11.5px">normalize, de-duplicate,</text>
+      <text x="500" y="217" text-anchor="middle" style="fill:#fff;font-size:11.5px">score 0 to 100</text>
+      <g id="packets" data-draw="packets"></g>
+    </svg></div>
+  </div>
+  <div class="card"><h2>Where this snapshot came from</h2><p class="sub">Tenders by first reported source.</p><p class="note" id="srcnote" data-draw="srcnote"></p><div class="bars" id="srcbars" data-draw="srcbars"></div></div>
+  <div class="card"><h2>How the score is built</h2><p class="sub">Four parts add up to 100. High is 70 and above, medium is 50 to 69.</p>
+    <div class="bars" id="rubric" data-draw="rubric"></div>
+    <p class="sub" style="margin-top:12px">Left out on purpose: media-buying empanelments, creative or print agency hiring, and removal of illegal hoardings. None of those is an ad-rights opportunity.</p>
+  </div>
+  <div class="card" style="grid-column:1/-1"><h2>Coverage list</h2><p class="sub">The portals and publications on the daily round.</p>
+    <div class="cov">
+      <div style="--c:var(--s-air)"><h4>India, central and state portals</h4><p>CPPP and etenders.gov.in (AAI, DMRC, UPMRC, CMRL), Mahatenders, Gujarat nProcure, Karnataka KPPP, UP e-tender, GeM.</p></div>
+      <div style="--c:var(--s-rail)"><h4>Railways</h4><p>IREPS e-auctions for station, train and land advertising across the zonal railways.</p></div>
+      <div style="--c:var(--s-metro)"><h4>Metro and airport operators</h4><p>Adani Airports, DIAL, GMR, BIAL, CIAL, MMRCL, MMMOCL, Maha Metro, BMRCL, GMRC, MPMRCL, NCRTC.</p></div>
+      <div style="--c:var(--s-bus)"><h4>Aggregators and trade press</h4><p>TenderDetail, Tender247, Tendershark, Public Services Map, Infralens, Media4Growth, exchange4media, afaqs, Storyboard18.</p></div>
+      <div style="--c:var(--s-city)"><h4>International</h4><p>Moodie Davitt Report tender alerts, UK Find a Tender, EU TED, Mercell, US bid boards, Australian state tender sites.</p></div>
+    </div>
+  </div>
+</section>
+
+</div>
 </div>
 
+
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" aria-label="Tender details" aria-hidden="true"><div class="dhead" id="dhead" data-draw="dhead"></div><div class="dbody" id="dbody" data-draw="dbody"></div></aside>
+<div class="toast" id="toast" data-draw="toast" role="status"></div>
+<i data-draw="boot"></i>
+</div>
 <script>
-  dash.calc('kpis', {
-    inputs: ['tenders'],
-    title: 'Headline counts',
-    description: 'Counts of tenders by status and priority, from the tender list.',
-    fn: (tenders) => [{
-      open: tenders.filter((t) => t.status === 'Open' || t.status === 'Closing soon').length,
-      closing: tenders.filter((t) => t.status === 'Closing soon').length,
-      high_live: tenders.filter((t) => t.priority === 'High' && ['Open', 'Closing soon', 'Verify date'].includes(t.status)).length,
-      verify: tenders.filter((t) => t.status === 'Verify date').length,
-      pipeline: tenders.filter((t) => t.status === 'Pipeline').length,
-      as_of: tenders.length ? tenders[0].as_of : null,
-    }],
+// RADAR: the enhanced dashboard, fed by the dashboard's daily-refreshed data (tenders, awards, world).
+// Every element the app fills is a drawing; the app writes into them itself, so their drawings do nothing.
+['act','awlist','awwatch','board','brief','cal','dbody','dhead','fcount','gtip','nbradar','nodate','nodes','packets','result','rtip','rubric','segchips','snap','srcbars','srcnote','stage','story','tbody','tiles','toast','winbars','wires'].forEach((n) => dash.draw(n, () => {}));
+function radarStart(RAW) {
+'use strict';
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const okUrl = (u) => typeof u === 'string' && /^https?:\/\//.test(u);
+const has = (v) => v !== null && v !== undefined && v !== '' && v !== '-';
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const ROOT = document.querySelector('.radarooh');
+const css = (n) => getComputedStyle(ROOT).getPropertyValue(n).trim();
+
+/* ---------- data ---------- */
+const SEGS = [['Airport', '--s-air'], ['Metro', '--s-metro'], ['Railway', '--s-rail'], ['Bus & transit', '--s-bus'], ['City media', '--s-city']];
+const SEGVAR = Object.fromEntries(SEGS);
+const SEGPTS = { Airport: 30, Metro: 26, 'City media': 18, Railway: 10, 'Bus & transit': 10 };
+const PRI = { High: '--crit', Medium: '--med', Low: '--low' }, PRANK = { High: 3, Medium: 2, Low: 1 };
+const STAGES = ['Triage', 'Qualifying', 'Preparing bid', 'Submitted', 'Won', 'Dropped'];
+const CHECKS = [['elig', 'We meet the eligibility and turnover criteria'], ['emd', 'EMD or bank guarantee can be arranged in time'], ['site', 'Site or asset survey done, inventory verified'], ['model', 'Financial model built against the minimum guarantee'], ['docs', 'Documents, signatures and portal registration ready']];
+const DAY = 864e5, today = new Date(); today.setHours(0, 0, 0, 0);
+const pd = (s) => { const m = /^(\d{4})-(\d\d)-(\d\d)/.exec(s || ''); return m ? new Date(+m[1], +m[2] - 1, +m[3]) : null; };
+const fmt = (d) => d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+const T = RAW.t.map((t) => {
+  const dl = pd(t.deadline); let st = t.status, days = null;
+  if (['Open', 'Closing soon'].includes(st) && dl) { days = Math.round((dl - today) / DAY); st = days < 0 ? 'Closed - watch award' : days <= 7 ? 'Closing soon' : 'Open'; if (days < 0) days = null; }
+  const act = t.status === 'Pipeline' ? 10 : t.status === 'Verify date' ? 12 : ['Open', 'Closing soon'].includes(t.status) ? (t.days_left !== null && t.days_left >= 3 ? 20 : 12) : 0;
+  return { ...t, dl, days, st, live: ['Open', 'Closing soon', 'Verify date'].includes(st), act,
+    corr: /corrigend|extend|extension/i.test((t.deadline_note || '') + ' ' + (t.source || '')),
+    hay: [t.tender, t.authority, t.city, t.country, t.scope, t.ref, t.segment].join(' ').toLowerCase() };
+});
+const BYID = new Map(T.map((t) => [t.id, t]));
+const AW = RAW.a;
+const asOf = T[0] ? pd(T[0].as_of) : today;
+const stLabel = (s) => s === 'Closed - watch award' ? 'Closed, watch award' : s;
+const stVar = (t) => t.st === 'Closing soon' ? '--crit' : t.st === 'Open' ? '--ok' : t.st === 'Verify date' ? '--warn' : t.st === 'Pipeline' ? '--s-city' : '--low';
+const dayVar = (d) => d === null ? '--warn' : d <= 3 ? '--crit' : d <= 7 ? '--warn' : '--ok';
+
+/* ---------- overlays: placed over the part of the page in view ---------- */
+let BOX = ROOT.parentElement;
+while (BOX && BOX.parentElement && !/auto|scroll/.test(getComputedStyle(BOX).overflowY)) BOX = BOX.parentElement;
+const isDoc = !BOX || BOX === document.body || BOX === document.documentElement || !BOX.parentElement;
+function placeOverlay() {
+  const r = ROOT.getBoundingClientRect(), b = isDoc ? { top: 0, bottom: innerHeight } : BOX.getBoundingClientRect();
+  const top = Math.max(r.top, b.top, 0), bot = Math.min(r.bottom, b.bottom, innerHeight), h = Math.max(240, bot - top), y = top - r.top;
+  ['#drawer', '#scrim'].forEach((q) => { const e = $(q); if (e) { e.style.top = y + 'px'; e.style.height = h + 'px'; } });
+  const t = $('#toast'); if (t) t.style.top = (y + h - 70) + 'px';
+}
+(isDoc ? window : BOX).addEventListener('scroll', () => { if (ROOT.isConnected) placeOverlay(); }, { passive: true });
+addEventListener('resize', () => { if (ROOT.isConnected) placeOverlay(); });
+
+/* ---------- saved state (this browser only) ---------- */
+const KEY = 'radar.v1'; let S = { stage: {}, watch: {}, owner: {}, notes: {}, checks: {} };
+try { Object.assign(S, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+const stageOf = (t) => S.stage[t.id] || (t.live ? 'Triage' : null);
+const toast = (m) => { const e = $('#toast'); e.textContent = m; placeOverlay(); e.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove('on'), 1900); };
+
+/* ---------- scope: region + segment + search apply to every screen ---------- */
+const F = { region: 'all', segs: new Set(), q: '' };
+const inScope = (t) => (F.region === 'all' || t.region === F.region) && (!F.segs.size || F.segs.has(t.segment)) && (!F.q || t.hay.includes(F.q));
+let SC = [];
+$('#segchips').innerHTML = SEGS.map(([s, v]) => `<button class="chip" style="--c:var(${v})" data-s="${esc(s)}" aria-pressed="false"><i></i>${esc(s)}</button>`).join('');
+$('#segchips').onclick = (e) => { const b = e.target.closest('.chip'); if (!b) return; const s = b.dataset.s; F.segs.has(s) ? F.segs.delete(s) : F.segs.add(s); b.setAttribute('aria-pressed', F.segs.has(s)); refresh(); };
+$('#region').onclick = (e) => { const b = e.target.closest('button'); if (!b) return; F.region = b.dataset.r; $$('#region button').forEach((x) => x.setAttribute('aria-pressed', x === b)); refresh(); };
+$('#q').oninput = (e) => { F.q = e.target.value.trim().toLowerCase(); if (F.q && ['globe','radar','sources'].includes(view)) go('feed'); refresh(); };
+$('#snap').innerHTML = `Data snapshot ${esc(fmt(asOf))}<br>${T.length} tenders tracked`;
+
+/* ---------- small renderers ---------- */
+const countUp = (el, to) => { if (reduce) { el.textContent = to; return; } const t0 = performance.now(); const f = (t) => { const p = Math.min(1, (t - t0) / 700); el.textContent = Math.round(to * (1 - Math.pow(1 - p, 3))); if (p < 1) requestAnimationFrame(f); }; requestAnimationFrame(f); };
+const bars = (el, rows) => { // rows: {label, parts:[[n,var]], total, max}
+  const max = Math.max(1, ...rows.map((r) => r.max ?? r.total));
+  el.innerHTML = rows.length ? rows.map((r) => `<div class="bar"><span>${esc(r.label)}</span><div class="t">${r.parts.map(([n, v]) => `<i data-w="${(n / max) * 100}" style="background:var(${v})"></i>`).join('')}</div><span class="n">${esc(r.total)}</span></div>`).join('') : '<p class="empty">Nothing in the current scope.</p>';
+  requestAnimationFrame(() => requestAnimationFrame(() => $$('i[data-w]', el).forEach((i) => { i.style.width = i.dataset.w + '%'; })));
+};
+const dayBadge = (t) => t.days === null ? `<div class="d" style="--c:var(--warn)">?<small>check date</small></div>` : `<div class="d" style="--c:var(${dayVar(t.days)})">${t.days}<small>${t.days === 0 ? 'due today' : t.days === 1 ? 'day left' : 'days left'}</small></div>`;
+const arow = (t, extra) => `<button class="arow" data-id="${esc(t.id)}">${extra ?? dayBadge(t)}<div><h4>${esc(t.tender)}</h4><p><span class="pill" style="--c:var(${SEGVAR[t.segment]})">${esc(t.segment)}</span> ${esc(t.next_step || t.why || '')}</p></div></button>`;
+document.addEventListener('click', (e) => { const r = e.target.closest('[data-id]'); if (r && !e.target.closest('.star,a,select')) openDrawer(r.dataset.id); });
+
+/* ---------- RADAR screen ---------- */
+const stagger = (el) => [...el.children].forEach((c, i) => { c.style.animation = `rise .5s ${Math.min(i, 18) * 45}ms both cubic-bezier(.2,.8,.2,1)`; });
+const back = (p) => { p = Math.max(0, Math.min(1, p)); return 1 + 2.70158 * Math.pow(p - 1, 3) + 1.70158 * Math.pow(p - 1, 2); };
+let scanT0 = null; const SCAN = 4200;
+function drawRadarScreen() {
+  const closing = SC.filter((t) => t.st === 'Closing soon');
+  const nb = $('#nb-radar'); nb.hidden = !closing.length; nb.textContent = closing.length;
+  layoutBlips(); drawAct();
+}
+function drawAct() {
+  if (scanT0 === null && !reduce) { $('#act').innerHTML = '<div class="hint"><i></i><h3>Press Start scan</h3><p>The sweep finds every live tender and the urgent ones list here.</p></div>'; return; }
+  const act = SC.filter((t) => t.st === 'Verify date' || (t.live && t.days !== null && t.days <= 14)).sort((a, b) => (a.days ?? 99) - (b.days ?? 99) || b.score - a.score);
+  $('#act').innerHTML = act.length ? act.map((t) => arow(t)).join('') : '<p class="empty">Nothing closes in the next 14 days in this scope.</p>';
+  stagger($('#act'));
+}
+$('#scan').onclick = () => { scanT0 = performance.now(); { const sp = $$('#scan span'); sp[0].hidden = true; sp[1].hidden = false; } drawAct(); toast('Scanning ' + blips.length + ' live tenders'); };
+const RC = $('#radar'), rx = RC.getContext('2d'); let blips = [], hot = null, RW = 0;
+const RSTOPS = [[0, .14], [3, .32], [7, .5], [14, .66], [30, .8], [120, .9]];
+const rOf = (d) => { if (d === null) return .965; for (let i = 1; i < RSTOPS.length; i++) if (d <= RSTOPS[i][0]) { const [a, ra] = RSTOPS[i - 1], [b, rb] = RSTOPS[i]; return ra + (rb - ra) * (d - a) / (b - a); } return .9; };
+function layoutBlips() {
+  blips = []; const slice = Math.PI * 2 / SEGS.length, pad = .09;
+  SEGS.forEach(([s], i) => {
+    const list = SC.filter((t) => t.segment === s && (t.live || t.st === 'Pipeline')).sort((a, b) => (a.days ?? 999) - (b.days ?? 999) || b.score - a.score);
+    list.forEach((t, k) => { const a = -Math.PI / 2 + i * slice + pad + ((k * .618 + .31) % 1) * (slice - 2 * pad); blips.push({ t, a, frac: (a + Math.PI / 2) / (Math.PI * 2), r: rOf(t.live ? t.days : null), sz: 4 + t.score / 15 }); });
   });
+}
+function sizeCanvas(c) { const r = c.getBoundingClientRect(), d = Math.min(2, devicePixelRatio || 1); if (c.width !== Math.round(r.width * d) || c.height !== Math.round(r.height * d)) { c.width = Math.round(r.width * d); c.height = Math.round(r.height * d); } return [r.width, r.height, d]; }
+let COL = {}; const readCols = () => { ['--fg', '--muted', '--line', '--accent', '--accent2', '--navy', '--crit', '--med', '--low', '--panel', '--panel2', '--warn', '--bg', '--ok'].forEach((k) => COL[k] = css(k)); SEGS.forEach(([, v]) => COL[v] = css(v)); };
+function paintRadar(ms) {
+  if (!COL['--fg']) readCols();
+  const [w, h, d] = sizeCanvas(RC); if (!w) return; RW = w; rx.setTransform(d, 0, 0, d, 0, 0); rx.clearRect(0, 0, w, h);
+  const cx = w / 2, cy = h / 2, R = Math.min(w, h) / 2 - 28, slice = Math.PI * 2 / SEGS.length;
+  const el = scanT0 === null ? -1 : ms - scanT0, shown = reduce || el >= 0;
+  const sweep = reduce || el < 0 ? -1 : (el / SCAN * Math.PI * 2) % (Math.PI * 2);
+  rx.textBaseline = 'middle';
+  const bg = rx.createRadialGradient(cx, cy, 0, cx, cy, R); bg.addColorStop(0, '#ffffff'); bg.addColorStop(1, '#eef3f9'); rx.beginPath(); rx.arc(cx, cy, R, 0, 7); rx.fillStyle = bg; rx.fill();
+  SEGS.forEach(([s, v], i) => { const a0 = -Math.PI / 2 + i * slice, dim = F.segs.size && !F.segs.has(s);
+    rx.beginPath(); rx.moveTo(cx, cy); rx.arc(cx, cy, R, a0, a0 + slice); rx.closePath(); rx.globalAlpha = dim ? .03 : .1; rx.fillStyle = COL[v]; rx.fill(); rx.globalAlpha = 1;
+    rx.beginPath(); rx.moveTo(cx, cy); rx.lineTo(cx + Math.cos(a0) * R, cy + Math.sin(a0) * R); rx.strokeStyle = '#fff'; rx.lineWidth = 3; rx.stroke();
+    rx.beginPath(); rx.arc(cx, cy, R + 6, a0 + .03, a0 + slice - .03); rx.strokeStyle = COL[v]; rx.globalAlpha = dim ? .25 : 1; rx.lineWidth = 6; rx.lineCap = 'round'; rx.stroke(); rx.lineCap = 'butt';
+    const am = a0 + slice / 2, n = blips.filter((b) => b.t.segment === s).length, lx = cx + Math.cos(am) * (R + 19), ly = cy + Math.sin(am) * (R + 19);
+    rx.save(); rx.translate(lx, ly); let rot = am + Math.PI / 2; if (am > 0 && am < Math.PI) rot -= Math.PI; rx.rotate(rot); rx.textAlign = 'center'; rx.fillStyle = COL['--fg']; rx.font = '700 13px "Plus Jakarta Sans", sans-serif'; rx.fillText(s + '  ' + n, 0, 0); rx.restore(); rx.globalAlpha = 1; });
+  rx.font = '600 11.5px "Plus Jakarta Sans", sans-serif'; rx.textAlign = 'left';
+  [[3, '3 days'], [7, '7 days'], [14, '14 days'], [30, '30 days']].forEach(([dd, l]) => { const r = rOf(dd) * R; rx.beginPath(); rx.arc(cx, cy, r, 0, 7); rx.strokeStyle = '#c9d6f0'; rx.lineWidth = dd === 7 ? 2 : 1; rx.stroke(); rx.fillStyle = COL['--muted']; rx.fillText(l, cx + 6, cy - r + 10); });
+  rx.setLineDash([4, 5]); rx.beginPath(); rx.arc(cx, cy, .965 * R, 0, 7); rx.strokeStyle = COL['--low']; rx.stroke(); rx.setLineDash([]);
+  if (sweep >= 0) { const a = sweep - Math.PI / 2;
+    if (rx.createConicGradient) { const g = rx.createConicGradient(a - 1, cx, cy); g.addColorStop(0, 'rgba(11,99,206,0)'); g.addColorStop(1 / (Math.PI * 2), 'rgba(11,99,206,.3)'); g.addColorStop(1 / (Math.PI * 2) + .0001, 'rgba(11,99,206,0)'); g.addColorStop(1, 'rgba(11,99,206,0)');
+      rx.beginPath(); rx.moveTo(cx, cy); rx.arc(cx, cy, R, a - 1, a); rx.closePath(); rx.fillStyle = g; rx.fill(); }
+    rx.beginPath(); rx.moveTo(cx, cy); rx.lineTo(cx + Math.cos(a) * R, cy + Math.sin(a) * R); rx.strokeStyle = COL['--accent']; rx.lineWidth = 2.5; rx.stroke(); }
+  if (shown) blips.forEach((b) => { b.x = cx + Math.cos(b.a) * b.r * R; b.y = cy + Math.sin(b.a) * b.r * R;
+    const sc = reduce ? 1 : back((el - b.frac * SCAN) / 380); b.vis = sc > 0; if (!b.vis) return;
+    const col = COL[PRI[b.t.priority]]; let glow = 0;
+    if (sweep >= 0) { let da = (sweep - Math.PI / 2 - b.a) % (Math.PI * 2); if (da < 0) da += Math.PI * 2; glow = Math.max(0, 1 - da / 1.6); }
+    if (b.t.st === 'Closing soon' && !reduce) { const p = (((ms / 1600 + b.a) % 1) + 1) % 1; rx.beginPath(); rx.arc(b.x, b.y, b.sz + p * 13, 0, 7); rx.strokeStyle = COL['--crit']; rx.globalAlpha = (1 - p) * .6; rx.lineWidth = 1.5; rx.stroke(); rx.globalAlpha = 1; }
+    if (glow > 0) { rx.beginPath(); rx.arc(b.x, b.y, b.sz + 4 + glow * 8, 0, 7); rx.fillStyle = col; rx.globalAlpha = glow * .25; rx.fill(); rx.globalAlpha = 1; }
+    rx.shadowColor = 'rgba(11,37,69,.28)'; rx.shadowBlur = 6; rx.shadowOffsetY = 2;
+    rx.beginPath(); rx.arc(b.x, b.y, Math.max(.1, (b.sz + (b === hot ? 3 : 0)) * sc), 0, 7); rx.fillStyle = col; rx.globalAlpha = b.t.st === 'Pipeline' ? .55 : 1; rx.fill(); rx.globalAlpha = 1;
+    rx.shadowColor = 'transparent'; rx.shadowBlur = 0; rx.shadowOffsetY = 0;
+    rx.lineWidth = b === hot ? 3 : 2; rx.strokeStyle = b === hot ? COL['--fg'] : '#fff'; rx.stroke();
+    if (S.watch[b.t.id]) { rx.beginPath(); rx.arc(b.x, b.y, b.sz + 5, 0, 7); rx.strokeStyle = COL['--accent']; rx.lineWidth = 2; rx.stroke(); } });
+  rx.beginPath(); rx.arc(cx, cy, 7, 0, 7); rx.fillStyle = COL['--accent']; rx.fill(); rx.lineWidth = 3; rx.strokeStyle = '#fff'; rx.stroke();
+  rx.fillStyle = COL['--muted']; rx.textAlign = 'center'; rx.font = '600 11.5px "Plus Jakarta Sans", sans-serif';
+  rx.fillText(shown ? 'today' : 'press Start scan', cx, cy + 19);
+}
+const pick = (list, e, c, rad) => { const r = c.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top; let best = null, bd = rad; list.forEach((b) => { if (b.vis === false || b.x === undefined) return; const dd = Math.hypot(b.x - x, b.y - y) - (b.sz || b.rr || 0); if (dd < bd) { bd = dd; best = b; } }); return [best, x, y]; };
+const showTip = (tip, html, x, y, w) => { tip.innerHTML = html; tip.style.display = 'block'; tip.style.left = Math.max(4, Math.min(x + 14, w - tip.offsetWidth - 4)) + 'px'; tip.style.top = (y + 14) + 'px'; };
+RC.onmousemove = (e) => { const [b, x, y] = pick(blips, e, RC, 9); hot = b; RC.style.cursor = b ? 'pointer' : 'crosshair';
+  if (b) showTip($('#rtip'), `<b>${esc(b.t.tender)}</b><span>${esc(b.t.segment)}, ${esc(b.t.city)}. ${b.t.days !== null ? (b.t.days === 0 ? 'Due today' : b.t.days + (b.t.days === 1 ? ' day left' : ' days left')) : esc(stLabel(b.t.st))}. Score ${b.t.score}.</span>`, x, y, RW); else $('#rtip').style.display = 'none';
+  if (reduce) paintRadar(0); };
+RC.onmouseleave = () => { hot = null; $('#rtip').style.display = 'none'; if (reduce) paintRadar(0); };
+RC.onclick = (e) => { const [b] = pick(blips, e, RC, 12); if (b) openDrawer(b.t.id); };
 
-  dash.calc('bysegment', {
-    inputs: ['tenders'],
-    title: 'Live tenders by segment',
-    description: 'Live tenders (open, closing soon or date to verify) per segment, and how many are high priority.',
-    fn: (tenders) => ['Airport', 'Metro', 'City media', 'Railway', 'Bus & transit'].map((segment) => {
-      const live = tenders.filter((t) => t.segment === segment && ['Open', 'Closing soon', 'Verify date'].includes(t.status));
-      const high = live.filter((t) => t.priority === 'High').length;
-      return { segment, live: live.length, high, other: live.length - high };
-    }),
-  });
+/* ---------- FEED ---------- */
+let sort = { k: 'score', dir: -1 };
+function drawFeed() {
+  const st = $('#f-status').value, pr = $('#f-pri').value, w = $('#f-watch').getAttribute('aria-pressed') === 'true', co = $('#f-corr').getAttribute('aria-pressed') === 'true';
+  const rows = SC.filter((t) => (st === 'live' ? t.live : !st || t.st === st) && (!pr || t.priority === pr) && (!w || S.watch[t.id]) && (!co || t.corr));
+  const val = (t) => sort.k === 'days' ? (t.days ?? (t.dl ? 5000 + (today - t.dl) / DAY : 9999)) : sort.k === 'st' ? t.st : t[sort.k];
+  rows.sort((a, b) => { const x = val(a), y = val(b); return (typeof x === 'number' ? x - y : String(x).localeCompare(String(y))) * sort.dir || b.score - a.score; });
+  $('#f-count').textContent = `${rows.length} of ${T.length} tenders`;
+  $('#tbody').innerHTML = rows.length ? rows.map((t) => `<tr data-id="${esc(t.id)}">
+    <td><div class="ring" style="--p:${t.score};--c:var(${PRI[t.priority]})"><span>${t.score}</span></div></td>
+    <td><span class="t1">${esc(t.tender)}</span><span class="t2">${esc(t.authority)}${t.corr ? ' <span class="pill" style="--c:var(--warn)">date change noted</span>' : ''}</span></td>
+    <td><span class="pill" style="--c:var(${SEGVAR[t.segment]})">${esc(t.segment)}</span></td>
+    <td>${esc(t.city)}<span class="t2"><br>${t.region === 'India' ? '' : esc(t.country)}</span></td>
+    <td><span class="pill" style="--c:var(${stVar(t)})">${esc(stLabel(t.st))}</span></td>
+    <td class="num" style="font-size:16px;white-space:nowrap">${esc(t.deadline_label)}${t.days !== null ? `<br><span style="color:var(${dayVar(t.days)});font-weight:700">${t.days}d left</span>` : ''}</td>
+    <td class="t2" style="max-width:30ch">${has(t.value) ? esc(t.value) : ''}</td>
+    <td class="t2">${esc(stageOf(t) || '')}${S.owner[t.id] ? '<br>' + esc(S.owner[t.id]) : ''}</td>
+    <td><button class="star" aria-pressed="${!!S.watch[t.id]}" aria-label="Watch this tender" data-w="${esc(t.id)}">&#9733;</button></td></tr>`).join('')
+    : '<tr><td colspan="9" class="empty">No tenders match. Clear a filter or widen the scope at the top.</td></tr>';
+}
+['f-status', 'f-pri'].forEach((i) => $('#' + i).onchange = drawFeed);
+['f-watch', 'f-corr'].forEach((i) => $('#' + i).onclick = (e) => { const b = e.currentTarget; b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') !== 'true'); drawFeed(); });
+$$('th button').forEach((b) => b.onclick = () => { const k = b.dataset.s; sort = { k, dir: sort.k === k ? -sort.dir : (k === 'score' ? -1 : 1) }; $$('th').forEach((th) => th.removeAttribute('aria-sort')); b.closest('th').setAttribute('aria-sort', sort.dir === 1 ? 'ascending' : 'descending'); drawFeed(); });
+$('#tbody').addEventListener('click', (e) => { const s = e.target.closest('.star'); if (!s) return; const id = s.dataset.w; S.watch[id] ? delete S.watch[id] : S.watch[id] = 1; save(); s.setAttribute('aria-pressed', !!S.watch[id]); toast(S.watch[id] ? 'Added to your watchlist' : 'Removed from your watchlist'); });
 
-  dash.calc('actnow', {
-    inputs: ['tenders'],
-    title: 'Act this week',
-    description: 'Tenders closing within 14 days or with a deadline to verify, soonest first, then by score.',
-    fn: (tenders) => tenders
-      .filter((t) => t.status === 'Verify date' || ((t.status === 'Open' || t.status === 'Closing soon') && t.days_left !== null && t.days_left <= 14))
-      .sort((a, b) => (a.days_left ?? 99) - (b.days_left ?? 99) || b.score - a.score)
-      .map((t) => ({ id: t.id, tender: t.tender, url: t.url, deadline_label: t.deadline_label, days_left: t.days_left, priority: t.priority, next_step: t.next_step })),
-  });
+/* ---------- GLOBE overview ---------- */
+const GC = $('#globe'), gx = GC.getContext('2d');
+const G = { rot: [-60, -18], k: 1, spin: !reduce, mode: null, list: [], places: [], clusters: [], sel: null, fly: null, t0: performance.now() };
+const GV = { india: { rot: [-80, -21], k: 2.5 }, world: { rot: [-60, -18], k: 1 } };
+let proj = null, gpath = null, grat = null;
+if (window.d3) { proj = d3.geoOrthographic().clipAngle(90).precision(.5); gpath = d3.geoPath(proj, gx); grat = d3.geoGraticule10();
+  const fs = RAW.w.map((r) => ({ type: 'Feature', geometry: r.geometry })), icy = (f) => { const la = d3.geoCentroid(f)[1]; return la > 62 || la < -60; };
+  G.land = { type: 'FeatureCollection', features: fs.filter((f) => !icy(f)) }; G.ice = { type: 'FeatureCollection', features: fs.filter(icy) }; }
+const PL = { Airport: 'Airports', Metro: 'Metro networks', Railway: 'Railways', 'Bus & transit': 'Bus and transit', 'City media': 'City media' };
+const MODES = [
+  { k: 'closing', label: 'Closing this week', sub: 'Bids due within 7 days', c: '--crit', f: (t) => t.st === 'Closing soon' },
+  { k: 'high', label: 'High priority', sub: 'Live and worth chasing', c: '--warn', f: (t) => t.live && t.priority === 'High' },
+  ...SEGS.map(([s, v]) => ({ k: s, label: PL[s], sub: 'Live tenders', c: v, f: (t) => t.live && t.segment === s })),
+  { k: 'intl', label: 'International', sub: 'Live outside India', c: '--accent', f: (t) => t.live && t.region === 'International' },
+  { k: 'verify', label: 'Date to verify', sub: 'Closing date unconfirmed', c: '--s-metro', f: (t) => t.st === 'Verify date' },
+  { k: 'live', label: 'Everything live', sub: 'Open, closing or to verify', c: '--ok', f: (t) => t.live },
+];
+const hash = (s) => { let h = 0; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0; return Math.abs(h); };
+function buildPlaces() {
+  const by = new Map(); G.list.filter((t) => typeof t.lat === 'number').forEach((t) => { if (!by.has(t.place)) by.set(t.place, []); by.get(t.place).push(t); });
+  G.places = [...by].map(([place, ts]) => ({ place, ts, lat: ts[0].lat, lon: ts[0].lon, n: ts.length, top: Math.max(...ts.map((t) => t.score)), pri: ts.reduce((p, t) => PRANK[t.priority] > PRANK[p] ? t.priority : p, 'Low'), closing: ts.some((t) => t.st === 'Closing soon'), intl: ts[0].region !== 'India', delay: (hash(place) % 16) * 45 }));
+}
+function refreshGlobe() {
+  const live = SC.filter((t) => t.live), closing = live.filter((t) => t.st === 'Closing soon'), high = live.filter((t) => t.priority === 'High');
+  $('#brief').innerHTML = `<b>${live.length}</b> ad-rights tenders are live across India and abroad. <b class="r">${closing.length}</b> close this week.`;
+  $('#story').innerHTML = MODES.map((m) => `<button class="sbtn" data-m="${esc(m.k)}" style="--c:var(${m.c})" aria-pressed="${!!(G.mode && G.mode.k === m.k)}"><b class="num">${SC.filter(m.f).length}</b><span>${esc(m.label)}<small>${esc(m.sub)}</small></span></button>`).join('');
+  if (!G.inited) stagger($('#story'));
+  $('#story').onclick = (e) => { const b = e.target.closest('.sbtn'); if (b) setMode(b.dataset.m); };
+  if (G.mode) { G.list = SC.filter(G.mode.f); if (G.sel && !G.sel.every((p) => G.list.some((t) => t.place === p))) G.sel = null; buildPlaces(); showResult(); }
+  else { G.list = live; buildPlaces(); $('#result').innerHTML = '<div class="hint"><i></i><h3>Pick a button</h3><p>The globe turns to those tenders and they open here, soonest deadline first.</p></div>'; }
+  const verify = SC.filter((t) => t.st === 'Verify date'), pipe = SC.filter((t) => t.st === 'Pipeline');
+  $('#tiles').innerHTML = [['Live now', live.length, '--accent', 'live', ''], ['Closing within 7 days', closing.length, '--crit', 'Closing soon', ''], ['High priority, live', high.length, '--warn', 'live', 'High'], ['Date to verify', verify.length, '--med', 'Verify date', ''], ['Announced, not yet tendered', pipe.length, '--low', 'Pipeline', '']].map(([l, n, v, st, pr]) => `<button class="tile" style="--c:var(${v})" data-st="${st}" data-pr="${pr}"><b class="num" data-n="${n}">0</b><span>${l}</span></button>`).join('');
+  $$('#tiles .num').forEach((e) => countUp(e, +e.dataset.n));
+  $$('#tiles .tile').forEach((b) => b.onclick = () => { $('#f-status').value = b.dataset.st; $('#f-pri').value = b.dataset.pr; go('feed'); });
+  showInsight(G.ins || 'funnel'); G.inited = true;
+}
+function setMode(k) {
+  const m = MODES.find((x) => x.k === k); G.mode = m; G.list = SC.filter(m.f); G.sel = null; buildPlaces(); G.t0 = performance.now() + 500; setSpin(false);
+  $$('.sbtn').forEach((b) => b.setAttribute('aria-pressed', b.dataset.m === k));
+  const intl = G.places.filter((p) => p.intl);
+  if (!intl.length) flyTo(GV.india.rot, GV.india.k);
+  else if (intl.length === G.places.length) { const top = intl.slice().sort((a, b) => b.top - a.top)[0], mid = window.d3 ? d3.geoInterpolate([72.88, 19.08], [top.lon, top.lat])(.5) : [top.lon, top.lat]; flyTo([-mid[0], -Math.max(-40, Math.min(40, mid[1]))], 1); setTimeout(() => { if (G.mode === m) setSpin(true); }, 2600); }
+  else flyTo([-70, -18], 1.15);
+  showResult();
+}
+function showResult() {
+  const m = G.mode, el = $('#result'); if (!m) return;
+  const ts = (G.sel ? G.list.filter((t) => G.sel.includes(t.place)) : G.list).slice().sort((a, b) => (a.days ?? 999) - (b.days ?? 999) || b.score - a.score);
+  el.innerHTML = `<div class="rh" style="--c:var(${m.c})"><b class="num" id="rnum">0</b><div><h3>${esc(m.label)}</h3><small>${G.sel ? 'in ' + esc(G.sel.length > 2 ? G.sel.slice(0, 2).join(', ') + ' and ' + (G.sel.length - 2) + ' more' : G.sel.join(', ')) + ' <button class="btn" id="rall" style="padding:1px 9px;font-size:12px">Show all</button>' : esc(m.sub)}</small></div></div>
+    <div class="rlist">${ts.length ? ts.map((t) => `<button class="rc" data-id="${esc(t.id)}" style="--c:var(${PRI[t.priority]})"><span class="rd num" style="color:var(${t.days === null ? '--low' : dayVar(t.days)})">${t.days === null ? '?' : t.days}<small>${t.days === null ? 'no date' : t.days === 0 ? 'today' : t.days === 1 ? 'day' : 'days'}</small></span><span><b>${esc(t.tender)}</b><small>${esc(t.city)}${t.region === 'India' ? '' : ', ' + esc(t.country)}, score ${t.score}</small></span></button>`).join('') : '<p class="empty">No tenders in this group right now.</p>'}</div>`;
+  countUp($('#rnum'), ts.length); stagger($('.rlist', el));
+  el.classList.remove('in'); void el.offsetWidth; el.classList.add('in');
+  const a = $('#rall'); if (a) a.onclick = () => { G.sel = null; showResult(); };
+}
+function paintGlobe(ms) {
+  if (!COL['--fg']) readCols();
+  const [w, h, d] = sizeCanvas(GC); if (!w) return; gx.setTransform(d, 0, 0, d, 0, 0); gx.clearRect(0, 0, w, h);
+  if (!proj) { gx.fillStyle = '#cdd2ff'; gx.font = '15px sans-serif'; gx.textAlign = 'center'; gx.fillText('The globe could not load in this browser. The buttons and lists still work.', w / 2, h / 2); return; }
+  if (!G.stars) G.stars = Array.from({ length: 150 }, () => [Math.random(), Math.random(), Math.random() * 1.3 + .3, Math.random() * 6.28]);
+  G.stars.forEach(([x, y, r, ph]) => { gx.globalAlpha = reduce ? .6 : .25 + .65 * Math.pow(Math.sin(ms / 1100 + ph), 2); gx.beginPath(); gx.arc(x * w, y * h, r, 0, 7); gx.fillStyle = '#fff'; gx.fill(); }); gx.globalAlpha = 1;
+  const R0 = Math.min(w, h) / 2 - 44, R = R0 * G.k, cx = w / 2, cy = h / 2; proj.rotate(G.rot).scale(R).translate([cx, cy]);
+  // atmosphere
+  const Ra = Math.min(R, R0 * 1.04), at = gx.createRadialGradient(cx, cy, Ra * .95, cx, cy, Ra * 1.24); at.addColorStop(0, 'rgba(120,205,255,.8)'); at.addColorStop(.4, 'rgba(90,170,255,.25)'); at.addColorStop(1, 'rgba(90,170,255,0)'); gx.beginPath(); gx.arc(cx, cy, Ra * 1.24, 0, 7); gx.fillStyle = at; gx.fill();
+  gx.save(); gx.beginPath(); gx.arc(cx, cy, Ra, 0, 7); gx.clip();
+  const oc = gx.createRadialGradient(cx - R * .35, cy - R * .4, R * .05, cx, cy, R * 1.05); oc.addColorStop(0, '#8fd6ff'); oc.addColorStop(.5, '#3c93ea'); oc.addColorStop(1, '#1257b8');
+  gx.beginPath(); gpath({ type: 'Sphere' }); gx.fillStyle = oc; gx.fill();
+  gx.beginPath(); gpath(grat); gx.strokeStyle = 'rgba(255,255,255,.16)'; gx.lineWidth = .7; gx.stroke();
+  gx.beginPath(); gpath(G.land); gx.fillStyle = '#8fd48a'; gx.fill(); gx.strokeStyle = '#4fa665'; gx.lineWidth = .8; gx.stroke();
+  gx.beginPath(); gpath(G.ice); gx.fillStyle = '#f5fafd'; gx.fill(); gx.strokeStyle = '#c4d6e4'; gx.lineWidth = .5; gx.stroke();
+  const sh = gx.createRadialGradient(cx - R * .35, cy - R * .4, R * .5, cx, cy, R * 1.02); sh.addColorStop(0, 'rgba(0,20,60,0)'); sh.addColorStop(1, 'rgba(0,20,60,.32)'); gx.beginPath(); gpath({ type: 'Sphere' }); gx.fillStyle = sh; gx.fill();
+  const gl = gx.createRadialGradient(cx - R * .45, cy - R * .5, 0, cx - R * .45, cy - R * .5, R * .5); gl.addColorStop(0, 'rgba(255,255,255,.35)'); gl.addColorStop(1, 'rgba(255,255,255,0)'); gx.beginPath(); gpath({ type: 'Sphere' }); gx.fillStyle = gl; gx.fill();
+  // flight arcs from Mumbai to international tenders
+  if (G.mode) { gx.setLineDash([7, 7]); gx.lineDashOffset = reduce ? 0 : -ms / 35; gx.lineWidth = 2; gx.strokeStyle = 'rgba(255,255,255,.9)';
+    G.places.filter((p) => p.intl).forEach((p) => { gx.beginPath(); gpath({ type: 'LineString', coordinates: [[72.88, 19.08], [p.lon, p.lat]] }); gx.stroke(); }); gx.setLineDash([]); }
+  const c0 = [-G.rot[0], -G.rot[1]], vis = [];
+  G.places.forEach((p) => { if (d3.geoDistance([p.lon, p.lat], c0) > Math.PI / 2 - .03) return; const xy = proj([p.lon, p.lat]); if (xy) vis.push({ ...p, x: xy[0], y: xy[1] }); });
+  vis.sort((a, b) => b.n - a.n || b.top - a.top); const cl = [];
+  vis.forEach((p) => { const c = cl.find((q) => Math.hypot(q.x - p.x, q.y - p.y) < 24); if (c) { c.m.push(p); c.n += p.n; c.top = Math.max(c.top, p.top); c.closing = c.closing || p.closing; if (PRANK[p.pri] > PRANK[c.pri]) c.pri = p.pri; } else cl.push({ x: p.x, y: p.y, m: [p], n: p.n, top: p.top, pri: p.pri, closing: p.closing, delay: p.delay }); });
+  const idle = !G.mode;
+  cl.forEach((c) => { const sc = reduce ? 1 : back((ms - G.t0 - c.delay) / 480); c.vis = sc > 0; if (!c.vis) return;
+    c.rr = (idle ? 4 + 1.6 * Math.sqrt(c.n) : 7 + 3 * Math.sqrt(c.n)) * sc; const col = idle ? '#ffffff' : COL[PRI[c.pri]], on = G.sel && c.m.some((m) => G.sel.includes(m.place));
+    if (c.closing && !reduce) { const p = (((ms / 1700 + c.delay * .001) % 1) + 1) % 1; gx.beginPath(); gx.arc(c.x, c.y, c.rr + p * 18, 0, 7); gx.strokeStyle = idle ? '#fff' : '#ff7a6b'; gx.globalAlpha = (1 - p) * .9; gx.lineWidth = 2.2; gx.stroke(); gx.globalAlpha = 1; }
+    gx.shadowColor = 'rgba(0,20,60,.45)'; gx.shadowBlur = 8; gx.shadowOffsetY = 3;
+    gx.beginPath(); gx.arc(c.x, c.y, Math.max(.1, c.rr), 0, 7); gx.fillStyle = col; gx.fill(); gx.shadowColor = 'transparent'; gx.shadowBlur = 0; gx.shadowOffsetY = 0;
+    gx.lineWidth = on ? 4 : 2; gx.strokeStyle = on ? '#ffe45c' : idle ? 'rgba(47,107,255,.9)' : '#fff'; gx.stroke();
+    if (!idle && c.n > 1 && sc > .8) { gx.fillStyle = '#fff'; gx.font = '800 12px "Plus Jakarta Sans", sans-serif'; gx.textAlign = 'center'; gx.textBaseline = 'middle'; gx.fillText(c.n, c.x, c.y + .5); } });
+  gx.restore(); gx.beginPath(); gx.arc(cx, cy, Ra, 0, 7); gx.strokeStyle = 'rgba(170,235,255,.75)'; gx.lineWidth = 2; gx.stroke();
+  G.clusters = cl.filter((c) => Math.hypot(c.x - cx, c.y - cy) < Ra);
+}
+const flyTo = (rot, k) => { const r0 = G.rot.slice(), k0 = G.k, t0 = performance.now(); let dl = rot[0] - r0[0]; dl = ((dl % 360) + 540) % 360 - 180; G.fly = (ms) => { const p = reduce ? 1 : Math.min(1, (ms - t0) / 1100), e = p < .5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2; G.rot = [r0[0] + dl * e, r0[1] + (rot[1] - r0[1]) * e]; G.k = k0 + (k - k0) * e; if (p >= 1) G.fly = null; }; };
+const setSpin = (v) => { G.spin = v; $('#m-spin').setAttribute('aria-pressed', v); };
+$$('[data-g]').forEach((b) => b.onclick = () => { setSpin(false); flyTo(GV[b.dataset.g].rot, GV[b.dataset.g].k); });
+$('#m-spin').onclick = () => { if (!G.spin && G.k > 1.6) flyTo([G.rot[0], -18], 1); setSpin(!G.spin); };
+let drag = null;
+GC.onpointerdown = (e) => { drag = { x: e.clientX, y: e.clientY, moved: 0 }; GC.setPointerCapture(e.pointerId); setSpin(false); G.fly = null; };
+GC.onpointermove = (e) => { if (drag) { const dx = e.clientX - drag.x, dy = e.clientY - drag.y; drag.moved += Math.abs(dx) + Math.abs(dy); drag.x = e.clientX; drag.y = e.clientY; const R = Math.min(GC.clientWidth, GC.clientHeight) / 2, deg = 180 / (Math.PI * R * G.k); G.rot = [G.rot[0] + dx * deg, Math.max(-85, Math.min(85, G.rot[1] - dy * deg))]; $('#gtip').style.display = 'none'; return; }
+  const [c, x, y] = pick(G.clusters, e, GC, 6); GC.style.cursor = c ? 'pointer' : 'grab'; if (c) { const n = c.m.map((m) => m.place); showTip($('#gtip'), `<b>${esc(n.length > 3 ? n.slice(0, 3).join(', ') + ' +' + (n.length - 3) : n.join(', '))}</b><span>${c.n} tender${c.n > 1 ? 's' : ''}, top score ${c.top}${c.closing ? '. Something here closes within 7 days' : ''}</span>`, x, y, GC.clientWidth); } else $('#gtip').style.display = 'none'; };
+GC.onpointerup = (e) => { const d = drag; drag = null; if (!d || d.moved > 5) return; const [c] = pick(G.clusters, e, GC, 6); if (!c) return;
+  if (!G.mode) setMode('live'); G.sel = c.m.map((m) => m.place); showResult();
+  if (c.m.length > 1 && G.k < 12) flyTo([-c.m.reduce((s, m) => s + m.lon, 0) / c.m.length, -c.m.reduce((s, m) => s + m.lat, 0) / c.m.length], Math.min(Math.max(G.k, 1.4) * 2.4, 14)); };
+GC.addEventListener('wheel', (e) => { e.preventDefault(); setSpin(false); G.k = Math.max(1, Math.min(14, G.k * Math.exp(-e.deltaY * .0015))); }, { passive: false });
 
-  window.trSort = { key: 'score', dir: -1 };
+/* insight diagrams */
+function showInsight(k) {
+  $$('#ins .btn').forEach((b) => b.setAttribute('aria-pressed', b.dataset.i === k)); G.ins = k; const st = $('#stage'), live = SC.filter((t) => t.live), TT = SC.length || 1;
+  const go = (fn) => requestAnimationFrame(() => requestAnimationFrame(fn));
+  if (k === 'funnel') { const soon = live.filter((t) => t.days !== null && t.days <= 14), must = soon.filter((t) => t.priority === 'High');
+    const rows = [['Tenders tracked', SC.length, '--navy'], ['Live right now', live.length, '--accent'], ['Closing within 14 days', soon.length, '--warn'], ['High priority among those', must.length, '--crit']];
+    st.innerHTML = `<div class="funnel">${rows.map(([l, n, c], i) => `<div class="fl" style="--c:var(${c})" data-w="${Math.max(24, n / TT * 100)}"><b class="num" data-n="${n}">0</b>${l}</div>${i < 3 ? `<span class="fnote">${Math.round(rows[i + 1][1] / Math.max(1, n) * 100)}% carry through</span>` : ''}`).join('')}</div>`;
+    go(() => $$('.fl', st).forEach((f, i) => setTimeout(() => { f.style.width = f.dataset.w + '%'; countUp($('b', f), +$('b', f).dataset.n); }, i * 160))); }
+  else if (k === 'donut') { const C = 2 * Math.PI * 70; let off = 0; const rows = SEGS.map(([s, v]) => [s, live.filter((t) => t.segment === s).length, v]);
+    st.innerHTML = `<div class="donut"><div class="dwrap"><svg viewBox="0 0 180 180"><circle cx="90" cy="90" r="70" stroke="#e8eef6"/>${rows.map(([s, n, v]) => { const len = n / Math.max(1, live.length) * C, o = off; off += len; return `<circle cx="90" cy="90" r="70" stroke="var(${v})" stroke-dasharray="0 ${C}" stroke-dashoffset="${-o}" data-d="${Math.max(0, len - 2)} ${C}"/>`; }).join('')}</svg><div><b class="num" id="dn">0</b><span>live tenders</span></div></div><div class="bars" id="dbars"></div></div>`;
+    go(() => { $$('circle[data-d]', st).forEach((c) => c.style.strokeDasharray = c.dataset.d); countUp($('#dn'), live.length); });
+    bars($('#dbars'), rows.map(([s, n, v]) => { const h = live.filter((t) => t.segment === s && t.priority === 'High').length; return { label: s, parts: [[h, '--crit'], [n - h, v]], total: n }; })); }
+  else if (k === 'cols') { const cnt = Array.from({ length: 14 }, (_, i) => live.filter((t) => t.days === i).length), mx = Math.max(1, ...cnt);
+    st.innerHTML = `<div><div class="cols">${cnt.map((n, i) => { const d = new Date(today); d.setDate(d.getDate() + i); return `<div class="colm" title="${n} due ${fmt(d)}"><i style="--c:var(${dayVar(i)})" data-h="${n / mx * 100}">${n ? `<b class="num">${n}</b>` : ''}</i>${i === 0 ? 'Today' : d.getDate() + ' ' + d.toLocaleDateString('en-GB', { month: 'short' })}</div>`; }).join('')}</div><p class="fnote" style="margin:10px 0 0">Bids due per day. Red is three days or less, orange is this week, green is next week.</p></div>`;
+    go(() => $$('.colm i', st).forEach((c, i) => setTimeout(() => { c.style.height = `calc(${c.dataset.h}% - 28px)`; }, i * 50))); }
+  else { const by = new Map(); live.forEach((t) => by.set(t.country, (by.get(t.country) || 0) + 1)); st.innerHTML = '<div class="bars" id="cbars"></div>';
+    bars($('#cbars'), [...by].sort((a, b) => b[1] - a[1]).map(([c, n]) => ({ label: c, parts: [[n, c === 'India' ? '--accent' : '--s-city']], total: n }))); }
+}
+$('#ins').onclick = (e) => { const b = e.target.closest('.btn'); if (b) showInsight(b.dataset.i); };
 
-  const trCell = (tr, text, cls) => {
-    const td = document.createElement('td');
-    if (cls) td.className = cls;
-    td.textContent = text === null || text === undefined ? '' : String(text);
-    tr.appendChild(td);
-    return td;
-  };
-  const trLinkCell = (tr, text, url) => {
-    const td = document.createElement('td');
-    if (typeof url === 'string' && /^https?:\/\//.test(url)) {
-      const a = document.createElement('a');
-      a.href = url; a.target = '_blank'; a.rel = 'noopener noreferrer';
-      a.textContent = text;
-      td.appendChild(a);
-    } else {
-      td.textContent = text;
-    }
-    tr.appendChild(td);
-    return td;
-  };
-  const trPriCls = (p) => (p === 'High' ? 'tr-hi' : p === 'Medium' ? 'tr-med' : '');
-  window.trCell = trCell; window.trLinkCell = trLinkCell; window.trPriCls = trPriCls;
+/* ---------- PIPELINE ---------- */
+function drawBoard() {
+  const list = SC.filter((t) => stageOf(t));
+  $('#board').innerHTML = STAGES.map((st) => { const c = list.filter((t) => stageOf(t) === st).sort((a, b) => (a.days ?? 999) - (b.days ?? 999) || b.score - a.score);
+    return `<div class="col" data-stage="${st}"><h3>${st}<span class="num">${c.length}</span></h3><div class="stack">${c.map((t) => `<div class="kc" draggable="true" data-id="${esc(t.id)}" style="--c:var(${PRI[t.priority]})"><b>${esc(t.tender)}</b><div><span class="pill" style="--c:var(${SEGVAR[t.segment]})">${esc(t.segment)}</span><span>${t.days !== null ? `<b style="display:inline;color:var(${dayVar(t.days)})">${t.days}d</b>` : esc(stLabel(t.st))}</span><span>score ${t.score}</span>${S.owner[t.id] ? `<span class="ow" title="${esc(S.owner[t.id])}">${esc(S.owner[t.id].trim().split(/\s+/).map((x) => x[0]).slice(0, 2).join('').toUpperCase())}</span>` : ''}</div></div>`).join('') || '<p class="empty" style="font-size:13px">Drop a tender here.</p>'}</div></div>`; }).join('');
+}
+const setStage = (id, st) => { S.stage[id] = st; save(); toast('Moved to ' + st); };
+const board = $('#board'); let dragId = null;
+board.addEventListener('dragstart', (e) => { const k = e.target.closest('.kc'); if (!k) return; dragId = k.dataset.id; k.classList.add('drag'); e.dataTransfer.effectAllowed = 'move'; try { e.dataTransfer.setData('text/plain', dragId); } catch (x) {} });
+board.addEventListener('dragend', () => { dragId = null; $$('.col.over').forEach((c) => c.classList.remove('over')); $$('.kc.drag').forEach((c) => c.classList.remove('drag')); });
+board.addEventListener('dragover', (e) => { const c = e.target.closest('.col'); if (!c || !dragId) return; e.preventDefault(); $$('.col.over').forEach((x) => x !== c && x.classList.remove('over')); c.classList.add('over'); });
+board.addEventListener('drop', (e) => { const c = e.target.closest('.col'); if (!c || !dragId) return; e.preventDefault(); setStage(dragId, c.dataset.stage); drawBoard(); });
 
-  dash.draw('kpi', (el) => {
-    const g = dash.data('kpis');
-    const row = g.status === 'ok' && g.data[0] ? g.data[0] : null;
-    const v = row ? row[el.dataset.field] : null;
-    el.textContent = v === null || v === undefined ? '—' : String(v);
-  });
+/* ---------- DEADLINES ---------- */
+function drawCal() {
+  const start = new Date(today); start.setDate(start.getDate() - ((start.getDay() + 6) % 7)); const by = new Map();
+  SC.filter((t) => t.dl && (t.live || t.st === 'Pipeline' || (today - t.dl) / DAY <= 7)).forEach((t) => { const k = t.dl.getTime(); if (!by.has(k)) by.set(k, []); by.get(k).push(t); });
+  let h = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((d) => `<div class="hd">${d}</div>`).join('');
+  for (let i = 0; i < 42; i++) { const d = new Date(start); d.setDate(start.getDate() + i); const ev = (by.get(d.getTime()) || []).sort((a, b) => b.score - a.score);
+    h += `<div class="day${d < today ? ' past' : ''}${+d === +today ? ' today' : ''}"><div class="dn"><span>${d.getDate()}${d.getDate() === 1 || i === 0 ? ' ' + d.toLocaleDateString('en-GB', { month: 'short' }) : ''}</span>${ev.length ? `<span>${ev.length}</span>` : ''}</div>${ev.map((t) => `<button class="ev" data-id="${esc(t.id)}" style="--c:var(${PRI[t.priority]})" title="${esc(t.tender)}">${esc(t.city)}: ${esc(t.tender)}</button>`).join('')}</div>`; }
+  $('#cal').innerHTML = h;
+  const nd = SC.filter((t) => (t.live || t.st === 'Pipeline') && !t.dl).sort((a, b) => b.score - a.score);
+  $('#nodate').innerHTML = nd.length ? nd.map((t) => arow(t, `<div class="d" style="--c:var(${PRI[t.priority]})">${t.score}<small>score</small></div>`)).join('') : '<p class="empty">Every live tender in this scope has a date.</p>';
+}
 
-  dash.draw('act', (tbody) => {
-    const g = dash.data('actnow');
-    tbody.replaceChildren();
-    if (g.status !== 'ok') return;
-    g.data.forEach((r) => {
-      const tr = document.createElement('tr');
-      tr.dataset.key = r.id;
-      window.trLinkCell(tr, r.tender, r.url);
-      window.trCell(tr, r.deadline_label);
-      window.trCell(tr, r.days_left, 'tr-num-c' + (r.days_left !== null && r.days_left <= 3 ? ' tr-urgent' : ''));
-      window.trCell(tr, r.priority, window.trPriCls(r.priority));
-      window.trCell(tr, r.next_step, 'tr-wide');
-      tbody.appendChild(tr);
-    });
-  });
+/* ---------- AWARDS ---------- */
+function drawAwards() {
+  const aw = AW.filter((a) => (F.region === 'all' || a.region === F.region) && (!F.segs.size || F.segs.has(a.segment)));
+  const by = new Map(); aw.forEach((a) => by.set(a.winner, (by.get(a.winner) || 0) + 1));
+  bars($('#winbars'), [...by].sort((a, b) => b[1] - a[1]).map(([w, n]) => ({ label: w, parts: [[n, '--accent']], total: n })));
+  $$('#winbars .bar').forEach((b) => b.style.gridTemplateColumns = 'minmax(0,1.3fr) minmax(0,1fr) 28px');
+  $('#awlist').innerHTML = aw.length ? aw.map((a) => `<div class="aw"><div><span class="pill" style="--c:var(${SEGVAR[a.segment]})">${esc(a.segment)}</span> <small>${esc(a.reported)}, ${esc(a.region)}</small></div><b>${esc(a.winner)}</b><span>${esc(a.asset)}</span><small>${esc(a.deal)}${okUrl(a.url) ? ` <a href="${esc(a.url)}" target="_blank" rel="noopener noreferrer">Read at ${esc(a.source)}</a>` : ''}</small></div>`).join('') : '<p class="empty">No reported awards in this scope.</p>';
+  const w = SC.filter((t) => t.st === 'Closed - watch award' && t.priority !== 'Low').sort((a, b) => b.score - a.score).slice(0, 30);
+  $('#awwatch').innerHTML = w.length ? w.map((t) => arow(t, `<div class="d" style="--c:var(${PRI[t.priority]})">${t.score}<small>score</small></div>`)).join('') : '<p class="empty">No high or medium priority tenders are awaiting an award in this scope.</p>';
+}
 
-  dash.draw('tbl', (tbody) => {
-    const g = dash.data('tenders');
-    tbody.replaceChildren();
-    if (g.status !== 'ok') return;
-    const val = (sel) => { const el = document.querySelector(sel); return el ? el.value : ''; };
-    const q = val('.tr-q').trim().toLowerCase();
-    const seg = val('.tr-seg'), reg = val('.tr-reg'), st = val('.tr-st'), pr = val('.tr-pr');
-    const live = ['Open', 'Closing soon', 'Verify date'];
-    const rows = g.data.filter((t) => {
-      if (seg && t.segment !== seg) return false;
-      if (reg && t.region !== reg) return false;
-      if (pr && t.priority !== pr) return false;
-      if (st === 'live' && !live.includes(t.status)) return false;
-      if (st === 'closed' && !(t.status === 'Closed - watch award' || t.status === 'Under evaluation')) return false;
-      if (st && st !== 'live' && st !== 'closed' && t.status !== st) return false;
-      if (q && ![t.tender, t.authority, t.city, t.country, t.scope, t.ref].join(' ').toLowerCase().includes(q)) return false;
-      return true;
-    });
-    const { key, dir } = window.trSort;
-    const rank = { High: 3, Medium: 2, Low: 1 };
-    const num = (t) => (key === 'priority' ? rank[t.priority] : key === 'deadline' ? (t.deadline || '9999') : t[key]);
-    rows.sort((a, b) => {
-      const x = num(a), y = num(b);
-      if (x === null || x === undefined) return 1;
-      if (y === null || y === undefined) return -1;
-      return (typeof x === 'number' ? x - y : String(x).localeCompare(String(y))) * dir;
-    });
-    rows.forEach((r) => {
-      const tr = document.createElement('tr');
-      tr.dataset.key = r.id;
-      window.trCell(tr, r.score, 'tr-num-c');
-      window.trCell(tr, r.priority, window.trPriCls(r.priority));
-      const t = window.trLinkCell(tr, r.tender, r.url);
-      t.title = r.authority + ' — ' + r.scope;
-      window.trCell(tr, r.segment);
-      window.trCell(tr, r.city, 'tr-wide');
-      const s = window.trCell(tr, '');
-      const chip = document.createElement('span');
-      chip.className = 'tr-chip' + (r.status === 'Closing soon' ? ' tr-urgent' : '');
-      chip.textContent = r.status;
-      s.appendChild(chip);
-      const d = window.trCell(tr, r.deadline_label);
-      d.title = r.deadline_note;
-      window.trCell(tr, r.days_left, 'tr-num-c' + (r.days_left !== null && r.days_left <= 3 ? ' tr-urgent' : ''));
-      window.trCell(tr, r.value, 'tr-wide');
-      window.trCell(tr, r.why, 'tr-wide');
-      window.trCell(tr, r.source, 'tr-wide');
-      tbody.appendChild(tr);
-    });
-  });
+/* ---------- SOURCES ---------- */
+function drawSources() {
+  const kind = (s) => /tenderdetail|tendershark|govmarket|tender247/i.test(s) ? ['Aggregator', '--accent'] : /find a tender|e-procurement|metro|city of|portal/i.test(s) ? ['Official portal', '--ok'] : ['Trade press', '--s-city'];
+  const by = new Map(); T.forEach((t) => { const s = (t.source || 'Unknown').split(/[;(]/)[0].trim().replace(/^Pune Metro.*/, 'Pune Metro tenders page'); by.set(s, (by.get(s) || 0) + 1); });
+  const rows = [...by].sort((a, b) => b[1] - a[1]); const top = rows[0], pct = Math.round(top[1] / T.length * 100);
+  $('#srcnote').textContent = `${pct}% of this snapshot was first seen on ${top[0]}. That is one point of dependence: if it misses or delays a notice, so does the team. Direct checks of operator portals and the international sources are the next coverage to add.`;
+  bars($('#srcbars'), rows.map(([s, n]) => ({ label: s + ' (' + kind(s)[0].toLowerCase() + ')', parts: [[n, kind(s)[1]]], total: n })));
+  $$('#srcbars .bar').forEach((b) => b.style.gridTemplateColumns = 'minmax(0,1.4fr) minmax(0,1fr) 34px');
+  bars($('#rubric'), [['Segment: airport 30, metro 26, city large-format 18, railway 10, bus 10', 30, '--s-air'], ['Market: India tier 1 gets 25, tier 2 gets 14, tier 3 gets 6, international hub 6', 25, '--s-metro'], ['Scale of the contract: large 25, medium 15, small 5', 25, '--s-rail'], ['Actionable: open with 3+ days 20, date to verify 12, announced 10, closed 0', 20, '--warn']].map(([l, n, v]) => ({ label: l, parts: [[n, v]], total: n, max: 30 })));
+  $$('#rubric .bar').forEach((b) => { b.style.gridTemplateColumns = 'minmax(0,2fr) minmax(0,1fr) 28px'; b.style.fontSize = '13.5px'; });
+  if (!$('#nodes').childElementCount) buildFlow();
+}
+function buildFlow() {
+  const live = T.filter((t) => t.live);
+  const L = [['Central and state portals', 'CPPP, GeM, state e-tender', '--s-air'], ['Railways', 'IREPS e-auctions', '--s-rail'], ['Metro and airport operators', 'Operator tender pages', '--s-metro'], ['Aggregators and trade press', 'TenderDetail, Media4Growth', '--s-bus'], ['International portals', 'Find a Tender, TED, bid boards', '--s-city']];
+  const Rr = [['Act now', live.filter((t) => t.days !== null && t.days <= 14).length + ' closing within 14 days', '--crit'], ['Pipeline triage', live.length + ' live tenders', '--accent'], ['Award watch', T.filter((t) => t.st === 'Closed - watch award').length + ' awaiting a winner', '--ok']];
+  let n = '', w = '', p = ''; const paths = [];
+  L.forEach(([t, s, c], i) => { const y = 14 + i * 72; n += `<g class="node" style="--c:var(${c})"><rect x="6" y="${y}" width="268" height="58" rx="16"/><circle cx="28" cy="${y + 29}" r="7" fill="var(${c})"/><text class="nt" x="44" y="${y + 25}">${t}</text><text class="ns" x="44" y="${y + 43}">${s}</text></g>`; paths.push(`M274 ${y + 29} C 360 ${y + 29}, 370 190, 434 190`); });
+  Rr.forEach(([t, s, c], i) => { const y = 50 + i * 100; n += `<g class="node" style="--c:var(${c})"><rect x="760" y="${y}" width="230" height="64" rx="16"/><circle cx="782" cy="${y + 32}" r="7" fill="var(${c})"/><text class="nt" x="798" y="${y + 28}">${t}</text><text class="ns" x="798" y="${y + 46}">${s}</text></g>`; paths.push(`M566 190 C 650 190, 670 ${y + 32}, 760 ${y + 32}`); });
+  paths.forEach((d, i) => { w += `<path class="wire" d="${d}"/><path class="live" id="fp${i}" d="${d}" pathLength="1" style="transition-delay:${i < 5 ? i * .08 : .9 + (i - 5) * .1}s"/>`;
+    p += `<circle class="pk" r="5.5" fill="${i < 5 ? '#0b63ce' : '#0e8fa3'}"><animateMotion dur="${i < 5 ? 2.2 : 1.8}s" begin="indefinite" repeatCount="indefinite"><mpath href="#fp${i}"/></animateMotion></circle>`; });
+  $('#wires').innerHTML = w; $('#nodes').innerHTML = n; $('#packets').innerHTML = p;
+}
+$('#runflow').onclick = () => { const f = $('#flow'); f.classList.remove('run'); void f.getBoundingClientRect(); f.classList.add('run');
+  if (!reduce) $$('animateMotion', f).forEach((a, i) => { try { a.beginElementAt(i < 5 ? .4 + i * .25 : 1.6 + (i - 5) * .3); } catch (e) {} });
+  { const sp = $$('#runflow span'); sp[0].hidden = true; sp[1].hidden = false; } toast('Sources feed one list, one score, three outputs'); };
 
-  dash.draw('awd', (tbody) => {
-    const g = dash.data('awards');
-    tbody.replaceChildren();
-    if (g.status !== 'ok') return;
-    g.data.forEach((r) => {
-      const tr = document.createElement('tr');
-      tr.dataset.key = r.id;
-      window.trCell(tr, r.reported);
-      window.trCell(tr, r.winner);
-      window.trLinkCell(tr, r.asset, r.url);
-      window.trCell(tr, r.segment, 'tr-wide');
-      window.trCell(tr, r.deal);
-      window.trCell(tr, r.source, 'tr-wide');
-      tbody.appendChild(tr);
-    });
-  });
+/* ---------- DRAWER ---------- */
+let openId = null;
+function openDrawer(id) {
+  const t = BYID.get(id); if (!t) return; openId = id; const pv = PRI[t.priority], ck = S.checks[id] || {}, done = CHECKS.filter(([k]) => ck[k]).length;
+  const rest = Math.max(0, t.score - SEGPTS[t.segment] - t.act), split = t.score - SEGPTS[t.segment] - t.act >= 0;
+  $('#dhead').innerHTML = `<button class="x" aria-label="Close details" id="dx">&#10005;</button><div class="row" style="padding-right:40px"><span class="pill solid" style="--c:var(${pv})">${esc(t.priority)} priority</span><span class="pill" style="--c:var(${stVar(t)})">${esc(stLabel(t.st))}</span><span class="pill" style="--c:var(${SEGVAR[t.segment]})">${esc(t.segment)}</span><span class="pill">${esc(t.city)}${t.region === 'India' ? '' : ', ' + esc(t.country)}</span></div><h2>${esc(t.tender)}</h2><div style="color:var(--muted)">${esc(t.authority)}</div>`;
+  const fact = (k, v) => has(v) ? `<dt>${k}</dt><dd>${esc(v)}</dd>` : '';
+  $('#dbody').innerHTML = `
+    <div class="count" style="--c:var(${t.live ? dayVar(t.days) : '--low'})"><div class="num">${t.days !== null ? t.days : t.live ? '?' : '&#8212;'}</div><div><b>${t.days !== null ? (t.days === 0 ? 'Due today' : (t.days === 1 ? 'day' : 'days') + ' until bids close') : t.live ? 'Closing date not confirmed' : esc(stLabel(t.st))}</b><small>${esc(t.deadline_note || t.deadline_label || '')}</small></div></div>
+    <div class="row">${okUrl(t.url) ? `<a class="btn pri" href="${esc(t.url)}" target="_blank" rel="noopener noreferrer">Open the tender source</a>` : ''}<button class="btn" id="d-watch" aria-pressed="${!!S.watch[id]}">&#9733; ${S.watch[id] ? 'Watching' : 'Watch'}</button><button class="btn" id="d-copy">Copy brief</button></div>
+    <dl class="facts">${fact('Deadline', t.deadline_label)}${fact('Value', t.value)}${fact('EMD', t.emd)}${fact('Term', t.term)}${fact('Reference', t.ref)}${fact('Published', t.published ? fmt(pd(t.published)) : '')}${fact('First seen on', t.source)}</dl>
+    ${has(t.scope) ? `<div><h3>Scope</h3><p>${esc(t.scope)}</p></div>` : ''}
+    ${has(t.why) ? `<div><h3>Why it matters</h3><p>${esc(t.why)}</p></div>` : ''}
+    ${has(t.next_step) ? `<div><h3>Next step</h3><p>${esc(t.next_step)}</p></div>` : ''}
+    <div><h3>Score ${t.score} of 100</h3><div class="sb">${split ? `<i data-w="${SEGPTS[t.segment]}" style="background:var(--s-air)"></i><i data-w="${rest}" style="background:var(--s-metro)"></i><i data-w="${t.act}" style="background:var(--accent)"></i>` : `<i data-w="${t.score}" style="background:var(--accent)"></i>`}</div>${split ? `<div class="sbk"><span><i class="dot" style="--c:var(--s-air)"></i> Segment ${SEGPTS[t.segment]}</span><span><i class="dot" style="--c:var(--s-metro)"></i> Market and scale ${rest}</span><span><i class="dot" style="--c:var(--accent)"></i> Actionable ${t.act}</span></div>` : ''}</div>
+    <div><h3>Go or no-go check</h3><div class="prog"><i id="d-prog" style="width:${done / CHECKS.length * 100}%"></i></div><div class="chk">${CHECKS.map(([k, l]) => `<label><input type="checkbox" id="ck-${k}" data-k="${k}"${ck[k] ? ' checked' : ''}><span>${l}</span></label>`).join('')}</div>
+      <div class="row" style="margin-top:10px"><button class="btn pri" id="d-go">Go, start the bid</button><button class="btn" id="d-nogo">No-go, drop it</button></div></div>
+    <div class="row"><label class="fld">Stage<select id="d-stage"><option value="">Not on the pipeline</option>${STAGES.map((s) => `<option${stageOf(t) === s ? ' selected' : ''}>${s}</option>`).join('')}</select></label><label class="fld">Owner<input id="d-owner" placeholder="Who is working it" value="${esc(S.owner[id] || '')}"></label></div>
+    <label class="fld">Notes<textarea id="d-notes" rows="3" placeholder="Pre-bid queries, JV partner, pricing view">${esc(S.notes[id] || '')}</textarea></label>`;
+  placeOverlay(); $('#drawer').classList.add('on'); $('#scrim').classList.add('on'); $('#drawer').setAttribute('aria-hidden', 'false'); $('#dbody').scrollTop = 0;
+  requestAnimationFrame(() => requestAnimationFrame(() => $$('#dbody .sb i').forEach((i) => i.style.width = i.dataset.w + '%')));
+  $('#dx').onclick = closeDrawer;
+  $('#d-watch').onclick = (e) => { S.watch[id] ? delete S.watch[id] : S.watch[id] = 1; save(); e.currentTarget.setAttribute('aria-pressed', !!S.watch[id]); e.currentTarget.innerHTML = '&#9733; ' + (S.watch[id] ? 'Watching' : 'Watch'); renderView(); };
+  $('#d-copy').onclick = () => { const txt = [t.tender, t.authority, 'Deadline: ' + t.deadline_label + (t.days !== null ? ' (' + t.days + ' days left)' : ''), has(t.value) ? 'Value: ' + t.value : '', has(t.term) ? 'Term: ' + t.term : '', has(t.next_step) ? 'Next step: ' + t.next_step : '', okUrl(t.url) ? t.url : ''].filter(Boolean).join('\n'); (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(() => toast('Brief copied'), () => toast('Copy is blocked here. Select the text instead.')); };
+  $$('#dbody .chk input').forEach((c) => c.onchange = () => { (S.checks[id] ||= {})[c.dataset.k] = c.checked; save(); $('#d-prog').style.width = CHECKS.filter(([k]) => S.checks[id][k]).length / CHECKS.length * 100 + '%'; });
+  $('#d-stage').onchange = (e) => { if (e.target.value) setStage(id, e.target.value); else { S.stage[id] = t.live ? 'Dropped' : undefined; if (!S.stage[id]) delete S.stage[id]; save(); } renderView(); };
+  $('#d-go').onclick = () => { setStage(id, 'Preparing bid'); $('#d-stage').value = 'Preparing bid'; renderView(); };
+  $('#d-nogo').onclick = () => { setStage(id, 'Dropped'); $('#d-stage').value = 'Dropped'; renderView(); };
+  $('#d-owner').onchange = (e) => { const v = e.target.value.trim(); v ? S.owner[id] = v : delete S.owner[id]; save(); renderView(); };
+  $('#d-notes').onchange = (e) => { const v = e.target.value.trim(); v ? S.notes[id] = v : delete S.notes[id]; save(); };
+}
+function closeDrawer() { openId = null; $('#drawer').classList.remove('on'); $('#scrim').classList.remove('on'); $('#drawer').setAttribute('aria-hidden', 'true'); }
+$('#scrim').onclick = closeDrawer; document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeDrawer(); });
 
-  dash.draw('segchart', (el) => {
-    const g = dash.data('bysegment');
-    el.replaceChildren();
-    if (g.status !== 'ok') return;
-    const data = g.data;
-    const W = Math.max(el.clientWidth, 280), rowH = 34, top = 6, bottom = 22;
-    const H = top + bottom + data.length * rowH;
-    const svg = d3.select(el).append('svg').attr('width', '100%').attr('viewBox', `0 0 ${W} ${H}`);
-    const probe = svg.append('text').attr('font-size', 12).style('font-family', 'var(--font-anthropic-sans)');
-    const left = d3.max(data, (d) => { probe.text(d.segment); return probe.node().getComputedTextLength(); }) + 12;
-    probe.remove();
-    const right = 28;
-    const max = d3.max(data, (d) => d.live) || 1;
-    const x = d3.scaleLinear([0, max], [left, W - right]);
-    const y = d3.scaleBand(data.map((d) => d.segment), [top, H - bottom]).padding(0.3);
-    const ticks = Math.min(max, 5);
-    svg.append('g').selectAll('line').data(x.ticks(ticks)).join('line')
-      .attr('x1', (d) => x(d)).attr('x2', (d) => x(d)).attr('y1', top).attr('y2', H - bottom)
-      .attr('stroke', 'var(--cds-chart-grid)').attr('stroke-width', 1);
-    svg.append('g').selectAll('text').data(x.ticks(ticks).filter(Number.isInteger)).join('text')
-      .attr('x', (d) => x(d)).attr('y', H - 6).attr('text-anchor', 'middle').attr('font-size', 11)
-      .attr('fill', 'var(--color-fg-muted)').text((d) => d);
-    svg.append('g').selectAll('text').data(data).join('text')
-      .attr('x', left - 8).attr('y', (d) => y(d.segment) + y.bandwidth() / 2).attr('dy', '0.35em')
-      .attr('text-anchor', 'end').attr('font-size', 12).attr('fill', 'var(--color-fg)').text((d) => d.segment);
-    const bars = svg.append('g').selectAll('g').data(data).join('g');
-    bars.append('rect').attr('x', x(0)).attr('y', (d) => y(d.segment)).attr('height', Math.min(y.bandwidth(), 28))
-      .attr('width', (d) => x(d.high) - x(0)).attr('rx', 3).attr('fill', dash.colors[1] || 'var(--color-bad)');
-    bars.append('rect').attr('x', (d) => x(d.high)).attr('y', (d) => y(d.segment)).attr('height', Math.min(y.bandwidth(), 28))
-      .attr('width', (d) => x(d.live) - x(d.high)).attr('rx', 3).attr('fill', dash.colors[0] || 'var(--cds-chart-muted)');
-    bars.append('text').attr('x', (d) => x(d.live) + 6).attr('y', (d) => y(d.segment) + Math.min(y.bandwidth(), 28) / 2)
-      .attr('dy', '0.35em').attr('font-size', 12).attr('fill', 'var(--color-fg-muted)').text((d) => d.live);
-    const tip = d3.select(el).append('div').attr('class', 'tr-tip').style('display', 'none');
-    bars.append('rect').attr('x', 0).attr('width', W).attr('y', (d) => y(d.segment) - 4).attr('height', y.bandwidth() + 8)
-      .attr('fill', 'transparent')
-      .on('mousemove', (event, d) => {
-        tip.style('display', 'block').call((t) => t.selectAll('*').remove());
-        tip.append('div').attr('class', 'tr-tip-h').text(d.segment);
-        tip.append('div').text(`Live: ${d.live}`);
-        tip.append('div').text(`High priority: ${d.high}`);
-        const [mx, my] = d3.pointer(event, el);
-        const tw = tip.node().offsetWidth;
-        tip.style('left', `${Math.min(mx + 12, el.clientWidth - tw - 4)}px`).style('top', `${my + 12}px`);
-      })
-      .on('mouseleave', () => tip.style('display', 'none'));
-  });
+/* ---------- routing + loop ---------- */
+const VIEWSET = { globe: refreshGlobe, radar: drawRadarScreen, feed: drawFeed, pipeline: drawBoard, deadlines: drawCal, awards: drawAwards, sources: drawSources };
+let view = 'globe';
+function renderView() { VIEWSET[view](); }
+function refresh() { SC = T.filter(inScope); renderView(); }
+let want = (location.hash || '').slice(1);
+function route() { const v = want; view = VIEWSET[v] ? v : 'globe'; $$('.view').forEach((s) => s.classList.toggle('on', s.id === 'v-' + view)); $$('.rail a').forEach((a) => a.classList.toggle('on', a.dataset.v === view));
+  SC = T.filter(inScope); renderView(); if (reduce) { paintRadar(0); paintGlobe(0); } }
+function go(v) { want = v; route(); try { dash.setLink(v); } catch (e) {} placeOverlay(); }
+$$('.rail a').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); go(a.dataset.v); }));
+readCols();
+{ const c = T.filter((t) => t.st === 'Closing soon').length, nb = $('#nb-radar'); nb.hidden = !c; nb.textContent = c; }
+let last = 0;
+function loop(ms) { if (!ROOT.isConnected) return; const dt = Math.min(64, ms - last); last = ms;
+  if (view === 'radar' && !reduce) paintRadar(ms);
+  else if (view === 'globe') { if (G.fly) G.fly(ms); if (G.spin) G.rot = [G.rot[0] + dt * .008, G.rot[1]]; paintGlobe(ms); }
+  requestAnimationFrame(loop); }
+route(); requestAnimationFrame(loop);
+addEventListener('resize', () => { if (reduce) { paintRadar(0); paintGlobe(0); } });
 
-  document.querySelectorAll('.tr-filter').forEach((el) => {
-    el.addEventListener('input', () => dash.draw('tbl'));
-    el.addEventListener('change', () => dash.draw('tbl'));
-  });
-  document.querySelectorAll('.tr-main th button[data-sort]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const key = btn.dataset.sort;
-      const cur = window.trSort;
-      window.trSort = { key, dir: cur.key === key ? -cur.dir : (key === 'score' || key === 'priority' ? -1 : 1) };
-      document.querySelectorAll('.tr-main th').forEach((th) => th.removeAttribute('aria-sort'));
-      const th = btn.closest('th');
-      if (th) th.setAttribute('aria-sort', window.trSort.dir === 1 ? 'ascending' : 'descending');
-      dash.draw('tbl');
-    });
-  });
-</script>
-
-<script>
-  // ---------- Global tender map ----------
-  window.trGlobeCmd = null;
-  // Aqua splash accents from the look's first three chart colors.
-  document.querySelectorAll('.tr-page').forEach((p) => ['--tr-a', '--tr-c', '--tr-d'].forEach((k, i) => { if (dash.colors && dash.colors[i]) p.style.setProperty(k, dash.colors[i]); }));
-  const trGlobeView = { india: { rot: [-79, -22], k: 3.1 }, world: { rot: [-60, -18], k: 1 } };
-
-  const trGStatusOk = (t, mode) => {
-    const live = ['Open', 'Closing soon', 'Verify date'];
-    if (mode === 'all') return true;
-    if (mode === 'closing') return t.status === 'Closing soon';
-    if (mode === 'high') return t.priority === 'High' && live.includes(t.status);
-    return live.includes(t.status);
-  };
-  const trGColor = (p) => (p === 'High' ? 'var(--color-bad)' : p === 'Medium' ? '#f5b83d' : '#eef3f6');
-  const trGRank = { High: 3, Medium: 2, Low: 1 };
-
-  const trGItem = (t) => {
-    const art = document.createElement('article');
-    art.className = 'tr-g-item';
-    const chips = document.createElement('div');
-    chips.className = 'tr-g-chips';
-    const chip = (text, cls) => { const s = document.createElement('span'); s.className = 'tr-chip' + (cls ? ' ' + cls : ''); s.textContent = text; chips.appendChild(s); };
-    chip(t.priority + ' · ' + t.score, window.trPriCls(t.priority));
-    chip(t.status, t.status === 'Closing soon' ? 'tr-urgent' : '');
-    chip(t.segment);
-    art.appendChild(chips);
-    const h = document.createElement('h4');
-    const ok = typeof t.url === 'string' && /^https?:\/\//.test(t.url);
-    if (ok) { const a = document.createElement('a'); a.href = t.url; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.textContent = t.tender; h.appendChild(a); } else { h.textContent = t.tender; }
-    art.appendChild(h);
-    const au = document.createElement('p'); au.className = 'tr-g-auth'; au.textContent = t.authority; art.appendChild(au);
-    const dl = document.createElement('dl');
-    const row = (k, v) => { if (v === null || v === undefined || v === '' || v === '-') return; const dt = document.createElement('dt'); dt.textContent = k; const dd = document.createElement('dd'); dd.textContent = String(v); dl.append(dt, dd); };
-    row('Deadline', t.deadline_label + (t.days_left !== null && t.days_left !== undefined ? ' (' + t.days_left + ' days left)' : ''));
-    row('Value', t.value);
-    row('EMD', t.emd);
-    row('Term', t.term);
-    row('Reference', t.ref);
-    art.appendChild(dl);
-    const para = (label, text) => { if (!text) return; const p = document.createElement('p'); const l = document.createElement('span'); l.className = 'tr-g-label'; l.textContent = label + ': '; p.append(l, document.createTextNode(text)); art.appendChild(p); };
-    para('Scope', t.scope);
-    para('Why it matters', t.why);
-    para('Next step', t.next_step);
-    if (ok) { const a = document.createElement('a'); a.className = 'tr-g-doc'; a.href = t.url; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.textContent = 'Open tender details ↗'; art.appendChild(a); }
-    const src = document.createElement('span'); src.className = 'tr-g-src'; src.textContent = 'Source: ' + t.source; art.appendChild(src);
-    return art;
-  };
-
-  dash.draw('globe', {
-    mount: (el) => {
-      el.replaceChildren();
-      const grid = document.createElement('div'); grid.className = 'tr-g-grid';
-      const stage = document.createElement('div'); stage.className = 'tr-g-stage';
-      const panel = document.createElement('div'); panel.className = 'tr-g-panel';
-      grid.append(stage, panel); el.appendChild(grid);
-      const svg = d3.select(stage).append('svg').attr('width', '100%');
-      const defs = svg.append('defs');
-      const gid = 'tr-g-ocean';
-      const grad = defs.append('radialGradient').attr('id', gid).attr('cx', '38%').attr('cy', '32%').attr('r', '75%');
-      grad.append('stop').attr('offset', '0%').style('stop-color', '#6cc3f2');
-      grad.append('stop').attr('offset', '55%').style('stop-color', '#1f6fae');
-      grad.append('stop').attr('offset', '100%').style('stop-color', '#0a2f57');
-      const shade = defs.append('radialGradient').attr('id', 'tr-g-shade').attr('cx', '38%').attr('cy', '32%').attr('r', '80%');
-      shade.append('stop').attr('offset', '55%').style('stop-color', '#000814').style('stop-opacity', 0);
-      shade.append('stop').attr('offset', '100%').style('stop-color', '#000814').style('stop-opacity', 0.38);
-      const gSphere = svg.append('path').attr('fill', `url(#${gid})`).attr('stroke', '#8fd3ff').attr('stroke-width', 2).attr('stroke-opacity', 0.85);
-      const gGrat = svg.append('path').attr('fill', 'none').attr('stroke', '#ffffff').attr('stroke-opacity', 0.14).attr('stroke-width', 0.6);
-      const gLand = svg.append('path').attr('fill', '#78a258').attr('stroke', '#4a6e31').attr('stroke-width', 0.6);
-      const gIce = svg.append('path').attr('fill', '#eef4f7').attr('stroke', '#b7c8d2').attr('stroke-width', 0.5);
-      const gShade = svg.append('path').attr('fill', 'url(#tr-g-shade)').attr('pointer-events', 'none');
-      const gPins = svg.append('g');
-      const tip = d3.select(stage).append('div').attr('class', 'tr-tip').style('display', 'none');
-      const s = { el, stage, panel, svg, gSphere, gGrat, gLand, gPins, tip, rot: trGlobeView.india.rot.slice(), k: trGlobeView.india.k, selected: null, spin: false, timer: null, last: null, data: null, w: 0, h: 0 };
-      const proj = d3.geoOrthographic().clipAngle(90).precision(0.6);
-      const path = d3.geoPath(proj);
-      s.proj = proj; s.path = path;
-      const grat = d3.geoGraticule10();
-      s.render = () => {
-        const R = Math.min(s.w, s.h) / 2 - 10;
-        proj.rotate(s.rot).scale(R * s.k).translate([s.w / 2, s.h / 2]);
-        gSphere.attr('d', path({ type: 'Sphere' }));
-        gGrat.attr('d', path(grat));
-        gLand.attr('d', s.land ? path(s.land) : null);
-        gIce.attr('d', s.ice ? path(s.ice) : null);
-        gShade.attr('d', path({ type: 'Sphere' }));
-        s.drawPins();
-      };
-      s.drawPins = () => {
-        const places = s.places || [];
-        const center = [-s.rot[0], -s.rot[1]];
-        const vis = [];
-        places.forEach((p) => {
-          if (d3.geoDistance([p.lon, p.lat], center) > Math.PI / 2 - 0.02) return;
-          const xy = proj([p.lon, p.lat]);
-          if (xy) vis.push({ ...p, x: xy[0], y: xy[1] });
-        });
-        // merge pins closer than 18px on screen
-        vis.sort((a, b) => b.count - a.count || b.top - a.top);
-        const clusters = [];
-        vis.forEach((p) => {
-          const c = clusters.find((q) => Math.hypot(q.x - p.x, q.y - p.y) < 18);
-          if (c) { c.members.push(p); c.count += p.count; c.top = Math.max(c.top, p.top); c.closing = c.closing || p.closing; if (trGRank[p.pri] > trGRank[c.pri]) c.pri = p.pri; }
-          else clusters.push({ x: p.x, y: p.y, members: [p], count: p.count, top: p.top, pri: p.pri, closing: p.closing, key: p.place });
-        });
-        const rr = (c) => 5 + 2.6 * Math.sqrt(c.count);
-        const sel = gPins.selectAll('g.tr-g-pin').data(clusters, (c) => c.members.map((m) => m.place).join('|'));
-        sel.exit().remove();
-        const enter = sel.enter().append('g').attr('class', 'tr-g-pin');
-        enter.append('circle').attr('class', 'tr-g-ring');
-        enter.append('circle').attr('class', 'tr-g-dotc');
-        enter.append('text').attr('class', 'tr-g-count').attr('text-anchor', 'middle').attr('dy', '0.35em');
-        const all = enter.merge(sel).attr('transform', (c) => `translate(${c.x},${c.y})`);
-        all.select('.tr-g-ring').attr('r', (c) => rr(c)).attr('fill', 'none').attr('stroke', 'var(--color-bad)').attr('stroke-width', 2)
-          .attr('display', (c) => (c.closing ? null : 'none')).attr('class', (c) => 'tr-g-ring' + (c.closing ? ' tr-g-pulse' : ''));
-        all.select('.tr-g-dotc').attr('r', (c) => rr(c)).attr('fill', (c) => trGColor(c.pri)).attr('fill-opacity', 0.92)
-          .attr('stroke', (c) => (c.members.some((m) => m.place === s.selected) ? '#ffe066' : '#ffffff'))
-          .attr('stroke-width', (c) => (c.members.some((m) => m.place === s.selected) ? 3 : 1.5));
-        all.select('.tr-g-count').text((c) => (c.count > 1 ? c.count : '')).attr('font-size', (c) => (c.count > 9 ? 10 : 9)).attr('fill', (c) => (c.pri === 'Low' ? '#12303a' : '#ffffff'));
-        all.on('mousemove', (event, c) => {
-          s.tip.style('display', 'block').call((t) => t.selectAll('*').remove());
-          const names = c.members.map((m) => m.place);
-          s.tip.append('div').attr('class', 'tr-tip-h').text(names.length > 3 ? names.slice(0, 3).join(', ') + ' +' + (names.length - 3) : names.join(', '));
-          s.tip.append('div').text(`${c.count} tender${c.count > 1 ? 's' : ''} · top score ${c.top}`);
-          if (c.closing) s.tip.append('div').text('Has tenders closing within 7 days');
-          const [mx, my] = d3.pointer(event, s.stage);
-          const tw = s.tip.node().offsetWidth;
-          s.tip.style('left', `${Math.max(4, Math.min(mx + 14, s.stage.clientWidth - tw - 4))}px`).style('top', `${my + 14}px`);
-        }).on('mouseleave', () => s.tip.style('display', 'none'))
-          .on('click', (event, c) => {
-            event.stopPropagation();
-            s.stopSpin();
-            s.tip.style('display', 'none');
-            if (c.members.length > 1) {
-              const lon = d3.mean(c.members, (m) => m.lon), lat = d3.mean(c.members, (m) => m.lat);
-              s.flyTo([-lon, -lat], Math.min(s.k * 2.6, 14), null);
-              s.showList(c.members);
-            } else {
-              s.selected = c.members[0].place;
-              s.showPlace(s.selected);
-              s.drawPins();
-              // on a phone the details sit under the globe: bring them into view
-              if (window.matchMedia('(max-width: 860px)').matches) setTimeout(() => s.panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 60);
-            }
-          });
-      };
-      s.showPlace = (place) => {
-        const items = (s.filtered || []).filter((t) => t.place === place).sort((a, b) => b.score - a.score);
-        panel.replaceChildren();
-        if (s.backList) { const b = document.createElement('button'); b.className = 'tr-g-back'; b.textContent = '← All places in view'; b.onclick = () => s.showList(s.backList); panel.appendChild(b); }
-        const h = document.createElement('h3'); h.textContent = place; panel.appendChild(h);
-        const sub = document.createElement('p'); sub.className = 'tr-g-sub';
-        const high = items.filter((t) => t.priority === 'High').length;
-        const closing = items.filter((t) => t.status === 'Closing soon').length;
-        sub.textContent = `${items.length} tender${items.length === 1 ? '' : 's'} · ${high} high priority · ${closing} closing within 7 days`;
-        panel.appendChild(sub);
-        if (!items.length) { const p = document.createElement('p'); p.className = 'tr-g-empty'; p.textContent = 'No tenders here match the map filters.'; panel.appendChild(p); }
-        items.forEach((t) => panel.appendChild(trGItem(t)));
-        panel.scrollTop = 0;
-      };
-      s.showList = (members) => {
-        s.backList = members;
-        panel.replaceChildren();
-        const h = document.createElement('h3'); h.textContent = `${members.length} places`; panel.appendChild(h);
-        const sub = document.createElement('p'); sub.className = 'tr-g-sub'; sub.textContent = 'Pick a place to see its tenders.'; panel.appendChild(sub);
-        const ul = document.createElement('ul'); ul.className = 'tr-g-places';
-        [...members].sort((a, b) => b.top - a.top || b.count - a.count).forEach((m) => {
-          const li = document.createElement('li'); const b = document.createElement('button');
-          const l = document.createElement('span'); l.textContent = m.place;
-          const r = document.createElement('span'); r.className = window.trPriCls(m.pri); r.textContent = `${m.count} · top ${m.top}`;
-          b.append(l, r); b.onclick = () => { s.selected = m.place; s.showPlace(m.place); s.drawPins(); };
-          li.appendChild(b); ul.appendChild(li);
-        });
-        panel.appendChild(ul);
-        panel.scrollTop = 0;
-      };
-      s.flyTo = (rot, k, done) => {
-        const r0 = s.rot.slice(), k0 = s.k;
-        const ir = d3.interpolate(r0, rot), ik = d3.interpolate(k0, k);
-        const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        if (s.fly) s.fly.stop();
-        if (reduce) { s.rot = rot; s.k = k; s.syncZoom(); s.render(); if (done) done(); return; }
-        s.fly = d3.timer((ms) => {
-          const tt = Math.min(1, ms / 900), e = d3.easeCubicInOut(tt);
-          s.rot = ir(e); s.k = ik(e); s.render();
-          if (tt >= 1) { s.fly.stop(); s.fly = null; s.syncZoom(); if (done) done(); }
-        });
-      };
-      s.stopSpin = () => { if (s.timer) { s.timer.stop(); s.timer = null; } s.spin = false; document.querySelectorAll('.tr-spin').forEach((b) => b.setAttribute('aria-pressed', 'false')); };
-      // Spin runs only when someone presses the globe button, and stops on the next press or any drag, so it also runs with reduced motion on.
-      s.startSpin = () => {
-        if (s.timer) s.timer.stop();
-        s.spin = true; document.querySelectorAll('.tr-spin').forEach((b) => b.setAttribute('aria-pressed', 'true'));
-        let prev = null;
-        s.timer = d3.timer((ms) => { const dt = prev === null ? 0 : Math.min(64, ms - prev); prev = ms; s.rot = [s.rot[0] + dt * 0.012, s.rot[1], 0]; s.render(); });
-      };
-      // The buttons call this directly, so a press never waits on a redraw of the whole map.
-      s.cmd = (c) => {
-        if (c === 'india' || c === 'world') { s.stopSpin(); s.flyTo(trGlobeView[c].rot.slice(), trGlobeView[c].k, null); }
-        else if (c === 'spin') {
-          if (s.spin) s.stopSpin();
-          else if (s.k > 1.6) { s.flyTo([s.rot[0], -18], 1, () => s.startSpin()); document.querySelectorAll('.tr-spin').forEach((b) => b.setAttribute('aria-pressed', 'true')); }
-          else s.startSpin();
-        }
-      };
-      window.trGlobe = s;
-      const zoom = d3.zoom().scaleExtent([1, 14]).clickDistance(4)
-        .on('start', () => { s.stopSpin(); if (s.fly) { s.fly.stop(); s.fly = null; } s.tip.style('display', 'none'); })
-        .on('zoom', (event) => {
-          const t = event.transform;
-          if (s.last) {
-            const dx = t.x - s.last.x, dy = t.y - s.last.y;
-            if (event.sourceEvent && event.sourceEvent.type !== 'wheel' && t.k === s.last.k) {
-              const R = Math.min(s.w, s.h) / 2 - 10;
-              const deg = 180 / (Math.PI * R * s.k);
-              s.rot = [s.rot[0] + dx * deg, Math.max(-85, Math.min(85, s.rot[1] - dy * deg)), 0];
-            }
-          }
-          s.k = t.k; s.last = { x: t.x, y: t.y, k: t.k };
-          s.render();
-        });
-      s.zoom = zoom;
-      s.syncZoom = () => { s.svg.call(zoom.transform, d3.zoomIdentity.scale(s.k)); s.last = { x: 0, y: 0, k: s.k }; };
-      svg.call(zoom).on('dblclick.zoom', null);
-      return s;
-    },
-    update: (el, s) => {
-      const g = dash.data('tenders'), wd = dash.data('world');
-      const W = Math.max(280, s.stage.clientWidth || el.clientWidth);
-      const H = W < 600 ? Math.max(260, Math.min(W, 480)) : Math.max(360, Math.min(560, W)); // a square globe on a phone
-      s.w = W; s.h = H;
-      s.svg.attr('viewBox', `0 0 ${W} ${H}`).attr('height', H);
-      if (wd.status === 'ok') {
-        const feats = wd.data.map((r) => ({ type: 'Feature', geometry: typeof r.geometry === 'string' ? JSON.parse(r.geometry) : r.geometry }));
-        const icy = (f) => { const lat = d3.geoCentroid(f)[1]; return lat > 62 || lat < -60; }; // Greenland, the Arctic islands and Antarctica in ice white
-        s.land = { type: 'FeatureCollection', features: feats.filter((f) => !icy(f)) };
-        s.ice = { type: 'FeatureCollection', features: feats.filter(icy) };
-      }
-      if (g.status !== 'ok') {
-        s.places = []; s.filtered = [];
-        s.panel.replaceChildren();
-        const p = document.createElement('p'); p.className = 'tr-g-empty'; p.textContent = g.status === 'error' ? 'Failed to load the tender list.' : 'Loading tenders…'; s.panel.appendChild(p);
-        s.syncZoom(); s.render();
-        return;
-      }
-      const val = (sel) => { const e = document.querySelector(sel); return e ? e.value : ''; };
-      const mode = val('.tr-gst') || 'live', seg = val('.tr-gseg');
-      const filtered = g.data.filter((t) => trGStatusOk(t, mode) && (!seg || t.segment === seg));
-      s.filtered = filtered;
-      const byPlace = d3.group(filtered.filter((t) => typeof t.lat === 'number' && typeof t.lon === 'number'), (t) => t.place);
-      s.places = [...byPlace].map(([place, ts]) => ({
-        place, lat: ts[0].lat, lon: ts[0].lon, count: ts.length,
-        top: d3.max(ts, (t) => t.score),
-        pri: ts.reduce((p, t) => (trGRank[t.priority] > trGRank[p] ? t.priority : p), 'Low'),
-        closing: ts.some((t) => t.status === 'Closing soon'),
-      }));
-      const unplaced = filtered.filter((t) => typeof t.lat !== 'number').length;
-      // commands from the buttons
-      const cmd = window.trGlobeCmd; window.trGlobeCmd = null;
-      if (cmd) s.cmd(cmd);
-      // selection: keep it if still on the map, else pick the strongest place
-      if (!s.selected || !s.places.some((p) => p.place === s.selected)) {
-        const best = [...s.places].sort((a, b) => b.top - a.top || b.count - a.count)[0];
-        s.selected = best ? best.place : null; s.backList = null;
-      }
-      if (s.selected) s.showPlace(s.selected);
-      else { s.panel.replaceChildren(); const p = document.createElement('p'); p.className = 'tr-g-empty'; p.textContent = 'No tenders match the map filters.'; s.panel.appendChild(p); }
-      if (unplaced) { const p = document.createElement('p'); p.className = 'tr-g-empty'; p.textContent = `${unplaced} matching tender${unplaced === 1 ? ' has' : 's have'} no map location yet; see the table below.`; s.panel.appendChild(p); }
-      if (!s.last) s.syncZoom();
-      s.render();
-    },
-    unmount: (el, s) => { if (s.timer) s.timer.stop(); if (s.fly) s.fly.stop(); if (window.trGlobe === s) window.trGlobe = null; },
-  });
-
-  document.querySelectorAll('.tr-gfilter').forEach((e) => e.addEventListener('change', () => dash.draw('globe')));
-  document.querySelectorAll('[data-globe-cmd]').forEach((b) => b.addEventListener('click', () => {
-    const g = window.trGlobe;
-    if (g && g.cmd && g.w) g.cmd(b.dataset.globeCmd);
-    else { window.trGlobeCmd = b.dataset.globeCmd; dash.draw('globe'); } // the map has not drawn yet: it runs the command when it does
-  }));
+}
+let radarBooted = false;
+dash.draw('boot', () => {
+  const t = dash.data('tenders'), a = dash.data('awards'), w = dash.data('world');
+  if (radarBooted || t.status !== 'ok' || a.status !== 'ok' || w.status !== 'ok') return;
+  radarBooted = true;
+  const geo = (r) => ({ ...r, geometry: typeof r.geometry === 'string' ? JSON.parse(r.geometry) : r.geometry });
+  radarStart({ t: t.data, a: a.data, w: w.data.map(geo) });
+});
 </script>
